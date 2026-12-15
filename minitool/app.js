@@ -227,7 +227,7 @@
       svg +=
         '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="' + (isBase ? subColor : lineColor) + '"' +
         (isBase ? ' stroke-dasharray="4 3" stroke-opacity="0.7"' : "") + "/>" +
-        '<text x="' + (pl - 7) + '" y="' + (y + 4) + '" font-size="12" font-weight="' + (isBase ? "700" : "400") + '" text-anchor="end" fill="' + subColor + '">' + (+v.toFixed(2)) + "</text>";
+        '<text x="' + (pl - 28) + '" y="' + (y + 5) + '" font-size="12" font-weight="' + (isBase ? "700" : "400") + '" text-anchor="start" fill="' + subColor + '">' + (+v.toFixed(2)) + "</text>";
     }
 
     var compactMonth = iw < 320;
