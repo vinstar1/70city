@@ -321,19 +321,20 @@
       return;
     }
 
-    var activeCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-brand-500 bg-brand-500 text-white text-[15px] font-bold text-center truncate cursor-pointer shadow-control";
-    var normalCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-[15px] font-medium text-center truncate cursor-pointer active:opacity-75";
+    var activeCls = "w-full mb-1.5 px-3 py-2.5 rounded-xl border border-brand-500 bg-brand-500 text-white text-[15px] font-bold text-left flex items-center justify-between cursor-pointer shadow-control";
+    var normalCls = "w-full mb-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-[15px] font-medium text-left flex items-center justify-between cursor-pointer active:opacity-75";
 
-    var html = '<div class="flex flex-wrap -m-1">';
+    var html = "";
     matched.forEach(function (c) {
       var isActive = String(c.city_id) === String(selectedCityId);
+      var sub = c.province || c.tier_label || "";
+      var subCls = isActive ? "text-white opacity-80" : "text-slate-400 dark:text-slate-500";
       html +=
-        '<div class="w-1/3 p-1">' +
         '<button type="button" class="' + (isActive ? activeCls : normalCls) + '" data-city-id="' + c.city_id + '">' +
-        escapeHtml(c.city_name) +
-        "</button></div>";
+        '<span class="truncate">' + escapeHtml(c.city_name) + "</span>" +
+        (sub ? '<span class="flex-shrink-0 ml-2 text-[12px] font-normal ' + subCls + '">' + escapeHtml(sub) + "</span>" : "") +
+        "</button>";
     });
-    html += "</div>";
     els.cityList.innerHTML = html;
   }
 

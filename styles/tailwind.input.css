@@ -130,6 +130,8 @@
 #hpi .hpi-picker-body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  overflow-x: hidden;
+  touch-action: pan-y;
 }
 
 #hpi .hpi-search {

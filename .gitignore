@@ -30,3 +30,6 @@ _releases/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 本地 AI 工作区记录
+.workbuddy-ai/
