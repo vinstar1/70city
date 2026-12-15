@@ -19,8 +19,8 @@ def test_health():
     assert data["version"] == APP_VERSION
     assert data["db_exists"] is True
     assert data["city_count"] == 70
-    assert data["release_count"] == 11
-    assert data["record_count"] == 17920
+    assert data["release_count"] == 23
+    assert data["record_count"] == 37520
 
 
 def test_meta():
@@ -30,7 +30,7 @@ def test_meta():
 
     assert data["dataset"]["latest_year"] == 2026
     assert data["dataset"]["latest_month"] == 11
-    assert data["years"] == [2026]
+    assert data["years"] == [2026, 2025]
     assert [d["code"] for d in data["dwellings"]] == ["new", "second"]
     assert [d["short_name"] for d in data["dwellings"]] == ["新房", "二手房"]
     assert [a["code"] for a in data["areas"]] == ["all", "le90", "90to144", "gt144"]
@@ -82,6 +82,33 @@ def test_series_default_chongqing_dual_lines():
     assert data["series"]["has_ytd"] is True
 
 
+def test_series_2025_full_year():
+    resp = client.get(
+        "/api/series",
+        params={"city": "北京", "dwelling": "new", "area": "all", "year": 2025},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+
+    assert data["query"]["year"] == 2025
+    assert data["latest_month"] == 12
+    kpi = {item["code"]: item for item in data["kpi"]}
+    assert kpi["mom"]["value"] == 99.6
+    assert kpi["yoy"]["value"] == 97.6
+    assert kpi["ytd"]["value"] == 96.1
+
+    mom = data["series"]["mom"]
+    yoy = data["series"]["yoy"]
+    ytd = data["series"]["ytd"]
+    assert all(v is not None for v in mom)
+    assert all(v is not None for v in yoy)
+    assert mom[0] == 99.6
+    assert yoy[0] == 94.3
+    assert ytd[0] is None
+    assert all(v is not None for v in ytd[1:])
+    assert ytd[11] == 96.1
+
+
 def test_series_shanghai_matches_sqlite():
     resp = client.get("/api/series", params={"city": "上海", "dwelling": "second", "area": "le90"})
     assert resp.status_code == 200
@@ -131,7 +158,7 @@ def test_releases():
     resp = client.get("/api/releases")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["total"] == 11
+    assert data["total"] == 23
     oct_release = next(r for r in data["releases"] if r["year"] == 2026 and r["month"] == 10)
     assert len(oct_release["articles"]) >= 1
 
