@@ -146,13 +146,6 @@
     return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
   }
 
-  function niceStep(range) {
-    var w = range / 4;
-    var p = Math.pow(10, Math.floor(Math.log(w) / Math.LN10));
-    var n = w / p;
-    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
-  }
-
   function drawChart(data) {
     if (!data) return;
     var mom = data.series.mom || [];
@@ -191,22 +184,10 @@
     var lineColor = col("--line");
     var cardColor = col("--card");
 
-    var vals = [0];
-    candles.forEach(function (c) { vals.push(c.openPct, c.closePct); });
-    var lo = Math.min.apply(null, vals);
-    var hi = Math.max.apply(null, vals);
-    if (hi - lo < 0.4) {
-      var mid = (hi + lo) / 2;
-      lo = mid - 0.2;
-      hi = mid + 0.2;
-    }
-    var sp = niceStep(hi - lo);
-    var origLo = lo;
-    var origHi = hi;
-    lo = Math.floor(lo / sp) * sp;
-    hi = Math.ceil(hi / sp) * sp;
-    if (origLo - lo < sp * 0.2) lo -= sp;
-    if (hi - origHi < sp * 0.2) hi += sp;
+    // 纵轴固定为 -10% ~ +10%，切换城市/条件时刻度不再跳动
+    var lo = -10;
+    var hi = 10;
+    var sp = 5;
 
     var pl = 48;
     var pr = 12;
