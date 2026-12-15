@@ -47,8 +47,10 @@ module.exports = {
     placeholderOpacity: false,
     backdropFilter: false,
     gap: false,
-    inset: false,
     aspectRatio: false
+    // 注意：不要关闭 inset 插件——Tailwind 3.4 的 top/right/bottom/left 工具类也由它生成，
+    // 关闭会导致城市弹窗 fixed 定位失效。项目未使用 inset-0（Chrome 61 不支持 inset 简写），
+    // 仅使用 top/right/bottom/left，兼容性不受影响。
   },
   plugins: []
 };
