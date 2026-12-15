@@ -170,7 +170,7 @@ footer code{font-family:var(--mono);color:var(--ink2)}
   <div class="wrap">
     <nav class="filters" id="filters"></nav>
     <div class="acts">
-      <span class="gen">数据源 <code id="src">docs/versions.json</code> · 生成于 2026-12-15 17:35</span>
+      <span class="gen">数据源 <code id="src">docs/versions.json</code> · 生成于 2026-12-15 20:33</span>
       <button id="print" type="button">打印 / 导出 PDF</button>
     </div>
   </div>
@@ -207,7 +207,7 @@ footer code{font-family:var(--mono);color:var(--ink2)}
 
 <script type="application/json" id="data">{
   "product": "70城住宅价格指数看板",
-  "subtitle": "国家统计局 2026 年 1–11 月 70 个大中城市商品住宅价格指数",
+  "subtitle": "国家统计局 2015 年 1 月–2026 年 11 月 70 个大中城市商品住宅价格指数",
   "platform": "github",
   "repo_url": "https://github.com/vinstar1/70city",
   "version_file": "VERSION",
@@ -229,6 +229,30 @@ footer code{font-family:var(--mono);color:var(--ink2)}
   },
   "updated": "2026-12-15",
   "versions": [
+    {
+      "version": "1.1.0",
+      "status": "released",
+      "date": "2026-12-15",
+      "tag": "v1.1.0",
+      "theme": "股票 K 线图升级与 2020–2026 连续走势",
+      "business": "原来只能看单一年份的月度波动，且切换城市时纵坐标跳动难以横向对比。这一版补齐 2015–2025 年历史数据并将看板与小工具统一展示 2020 年 1 月起的连续走势，图表升级为贴近股票行情软件的红涨绿跌 K 线，支持缩放、左右拖动且自动以视口最左月份归零，既能看清近一年细节也能一屏纵览七年起伏。",
+      "feedback": [],
+      "changes": {
+        "新功能": [
+          "补录 2015–2025 年 70 城住宅价格指数历史数据，网页看板与小红书小工具统一展示 2020 年 1 月至 2026 年 11 月连续 83 期走势",
+          "趋势图改为股票 K 线样式（红空心阳线、绿实心阴线），横坐标采用 4 位年月（如 2606），支持滚轮、触控板与双指捏合缩放及柱宽联动",
+          "纵坐标移至右侧并精简刻度与现价标签，左右拖动时自动以当前视野最左月份月初归零（0%），并按可视区间自动分档",
+          "新增十字准星查数与顶部行情读数栏，可实时查看任意月份环比与相对区间起点的累计涨跌幅，缩小时自动改标高低极值点",
+          "城市列表按一线（北上广深）及二三线常规顺序排列，并新增 Mac 一键启动脚本",
+          "小红书小工具离线包同步升级至 1.1.0（含 2020–2026 全量无损编码与胶囊安全区避让）"
+        ],
+        "修复": [
+          "修复移除年份下拉控件后初始化事件绑定报错导致页面持续加载的问题",
+          "修复城市选择弹窗定位失效及 3 列方块列表横向溢出问题",
+          "为静态样式与脚本增加版本查询参数，避免更新后浏览器读取旧缓存"
+        ]
+      }
+    },
     {
       "version": "1.0.0",
       "status": "released",

@@ -23,19 +23,88 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "1.1.0",
+      "status": "released",
+      "date": "2026-12-15",
+      "tag": "v1.1.0",
+      "theme": "股票 K 线图升级与 2020–2026 连续走势",
+      "business": {
+        "zh": "原来只能看单一年份的月度波动，且切换城市时纵坐标跳动难以横向对比。这一版补齐 2015–2025 年历史数据并将看板与小工具统一展示 2020 年 1 月起的连续走势，图表升级为贴近股票行情软件的红涨绿跌 K 线，支持缩放、左右拖动且自动以视口最左月份归零，既能看清近一年细节也能一屏纵览七年起伏。",
+        "en": "Previously, users could only inspect single-year monthly changes with a jumping Y-axis across cities. This release backfills historical NBS records (2015–2025), unifies both the web dashboard and mini-tool onto a continuous 2020–2026 timeline, and upgrades the chart into a stock-style candlestick view with zooming, horizontal panning, right-side Y-axis scaling, and automatic zero-rebasing at the leftmost visible month."
+      },
+      "feedback": [],
+      "changes": {
+        "features": [
+          {
+            "zh": "补录 2015–2025 年 70 城住宅价格指数历史数据，网页看板与小红书小工具统一展示 2020 年 1 月至 2026 年 11 月连续 83 期走势",
+            "en": "Backfilled 2015–2025 NBS 70-city housing price index data and unified the web dashboard and mini-tool on a continuous 83-month timeline (2020-01 to 2026-11)"
+          },
+          {
+            "zh": "趋势图改为股票 K 线样式（红空心阳线、绿实心阴线），横坐标采用 4 位年月（如 2606），支持滚轮、触控板与双指捏合缩放及柱宽联动",
+            "en": "Upgraded the trend chart to stock-style candlesticks with YYMM labels, wheel/trackpad/pinch zooming, and responsive candle widths"
+          },
+          {
+            "zh": "纵坐标移至右侧并精简刻度与现价标签，左右拖动时自动以当前视野最左月份月初归零（0%），并按可视区间自动分档",
+            "en": "Moved Y-axis ticks and last-price pill to the right side, automatically rebasing the leftmost visible month to 0% when panning with adaptive interval scaling"
+          },
+          {
+            "zh": "新增十字准星查数与顶部行情读数栏，可实时查看任意月份环比与相对区间起点的累计涨跌幅，缩小时自动改标高低极值点",
+            "en": "Added crosshair inspection and a top quote bar showing monthly MoM and relative cumulative change, switching to peak/trough markers when zoomed out"
+          },
+          {
+            "zh": "城市列表按一线（北上广深）及二三线常规顺序排列，并新增 Mac 一键启动脚本",
+            "en": "Ordered cities by conventional tiers (Beijing/Shanghai/Guangzhou/Shenzhen first) and added a one-click macOS launch script"
+          },
+          {
+            "zh": "小红书小工具离线包同步升级至 1.1.0（含 2020–2026 全量无损编码与胶囊安全区避让）",
+            "en": "Upgraded the Xiaohongshu mini-tool offline bundle to v1.1.0 with lossless 2020–2026 data encoding and capsule safe-area layout"
+          }
+        ],
+        "fixes": [
+          {
+            "zh": "修复移除年份下拉控件后初始化事件绑定报错导致页面持续加载的问题",
+            "en": "Fixed an initialization crash caused by stale event bindings after removing the year selector"
+          },
+          {
+            "zh": "修复城市选择弹窗定位失效及 3 列方块列表横向溢出问题",
+            "en": "Fixed city picker modal positioning and horizontal overflow in the 3-column grid"
+          },
+          {
+            "zh": "为静态样式与脚本增加版本查询参数，避免更新后浏览器读取旧缓存",
+            "en": "Added version query strings to static CSS/JS assets to prevent stale browser caching"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.0",
       "status": "released",
       "date": "2026-12-15",
       "tag": "v1.0.0",
       "theme": "首个可运行版本",
-      "business": "以前看 70 城房价要翻统计局的一堆 Excel，这一版把 2026 年 1–11 月的数据做成一个网页看板：选城市和住宅类型就能看到今年每月环比、同比怎么走，还能按一线、二线、三线看哪些城市在涨、哪些在跌，汇报时直接截图用。",
+      "business": {
+        "zh": "以前看 70 城房价要翻统计局的一堆 Excel，这一版把 2026 年 1–11 月的数据做成一个网页看板：选城市和住宅类型就能看到今年每月环比、同比怎么走，还能按一线、二线、三线看哪些城市在涨、哪些在跌，汇报时直接截图用。",
+        "en": "Instead of sifting through National Bureau of Statistics spreadsheets, this initial release turns the 2026 Jan–Nov 70-city housing price data into an interactive dashboard with city/dwelling filtering, monthly trend charts, and tier-based rankings ready for reporting."
+      },
       "feedback": [],
       "changes": {
         "features": [
-          "看板支持切换城市、住宅类型（新房 / 二手）、面积段与年份，展示最新月份环比、同比、累计及全年走势图",
-          "城市涨跌排行榜支持按一二三线筛选，并按环比、同比、累计排序",
-          "提供发布期次与统计局解读文章查询，数据来源可回溯",
-          "附带小红书小工具离线包，导出后在手机上也能查看"
+          {
+            "zh": "看板支持切换城市、住宅类型（新房 / 二手）、面积段与年份，展示最新月份环比、同比、累计及全年走势图",
+            "en": "Interactive dashboard supporting city, dwelling type (new/second-hand), area bracket, and year selection with monthly trend visualization"
+          },
+          {
+            "zh": "城市涨跌排行榜支持按一二三线筛选，并按环比、同比、累计排序",
+            "en": "City ranking API and leaderboard filtered by city tiers and sorted by MoM, YoY, or YTD indices"
+          },
+          {
+            "zh": "提供发布期次与统计局解读文章查询，数据来源可回溯",
+            "en": "Release schedule and NBS interpretation article lookup for full data traceability"
+          },
+          {
+            "zh": "附带小红书小工具离线包，导出后在手机上也能查看",
+            "en": "Included an offline Xiaohongshu mini-tool package builder for mobile viewing"
+          }
         ]
       }
     }
