@@ -482,7 +482,7 @@
     }
   });
 
-  ["sT", "sS", "sY"].forEach(function (id) {
+  ["sT", "sS"].forEach(function (id) {
     els[id].addEventListener("change", function () { loadSeries(false); });
   });
 
