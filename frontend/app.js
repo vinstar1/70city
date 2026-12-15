@@ -11,7 +11,6 @@
   var API_BASE = (R.dataset.apiBase || window.HPI_API_BASE || "").replace(/\/+$/, "");
 
   var els = {
-    period: $("period"),
     sY: $("sY"),
     cityBtn: $("cityBtn"),
     cityLabel: $("cityLabel"),
@@ -25,7 +24,6 @@
     bx: $("bx"),
     sv: $("sv"),
     empty: $("empty"),
-    ft: $("ft"),
     cityModal: $("cityModal"),
     pickerBackdrop: $("pickerBackdrop"),
     pickerClose: $("pickerClose"),
@@ -129,7 +127,6 @@
     var q = data.query;
     els.cityLabel.textContent = q.city_name;
     els.tt.textContent = q.city_name + " · " + q.dwelling_short + " · " + q.area_label;
-    els.ft.textContent = "来源：国家统计局 · 截至" + q.year + "年" + data.latest_month + "月（" + data.latest_publish_date + "发布）";
   }
 
   function momDelta(v) {
@@ -428,8 +425,6 @@
       meta = await fetchJson(apiUrl("/api/meta"));
       var initQ = readInitialParams();
 
-      els.period.textContent = meta.dataset.latest_year + "年1-" + meta.dataset.latest_month + "月";
-
       fillSelect(els.sT, meta.dwellings, function (d) { return d.code; }, function (d) { return d.short_name; });
       fillSelect(els.sS, meta.areas, function (a) { return a.code; }, function (a) { return a.label; });
       fillSelect(els.sY, meta.years, function (y) { return y; }, function (y) { return y + "年"; });
@@ -458,7 +453,6 @@
 
       await loadSeries(false);
     } catch (err) {
-      els.period.textContent = "未连接";
       showError("初始化元数据失败：" + (err.message || "无法连接后端服务"));
       setLoading(false);
     }
