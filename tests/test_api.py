@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.main import app
+from backend.main import APP_VERSION, app
 
 client = TestClient(app)
 DB_PATH = Path(__file__).resolve().parent.parent / "stats_2026.sqlite"
@@ -16,6 +16,7 @@ def test_health():
     assert resp.status_code == 200
     data = resp.json()
     assert data["status"] == "ok"
+    assert data["version"] == APP_VERSION
     assert data["db_exists"] is True
     assert data["city_count"] == 70
     assert data["release_count"] == 11

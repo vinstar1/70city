@@ -1,0 +1,43 @@
+{
+  "product": "70城住宅价格指数看板",
+  "subtitle": "国家统计局 2026 年 1–11 月 70 个大中城市商品住宅价格指数",
+  "platform": "github",
+  "repo_url": "https://github.com/vinstar1/70city",
+  "version_file": "VERSION",
+  "artifact": "hpi-70city-dashboard:{version}",
+  "health_url": "",
+  "lang": "both",
+  "board_lang": "zh",
+  "install": [
+    "docker compose up -d --build",
+    "pip install -r requirements.txt && uvicorn backend.main:app --host 0.0.0.0 --port 8000"
+  ],
+  "update": [
+    "git pull && docker compose up -d --build"
+  ],
+  "statuses": {
+    "released": "已交付",
+    "demo": "已演示",
+    "iterating": "开发中"
+  },
+  "updated": "2026-12-15",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "status": "released",
+      "date": "2026-12-15",
+      "tag": "v1.0.0",
+      "theme": "首个可运行版本",
+      "business": "以前看 70 城房价要翻统计局的一堆 Excel，这一版把 2026 年 1–11 月的数据做成一个网页看板：选城市和住宅类型就能看到今年每月环比、同比怎么走，还能按一线、二线、三线看哪些城市在涨、哪些在跌，汇报时直接截图用。",
+      "feedback": [],
+      "changes": {
+        "features": [
+          "看板支持切换城市、住宅类型（新房 / 二手）、面积段与年份，展示最新月份环比、同比、累计及全年走势图",
+          "城市涨跌排行榜支持按一二三线筛选，并按环比、同比、累计排序",
+          "提供发布期次与统计局解读文章查询，数据来源可回溯",
+          "附带小红书小工具离线包，导出后在手机上也能查看"
+        ]
+      }
+    }
+  ]
+}

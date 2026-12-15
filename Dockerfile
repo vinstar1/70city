@@ -5,6 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY VERSION ./VERSION
 COPY backend ./backend
 COPY frontend ./frontend
 COPY stats_2026.sqlite ./stats_2026.sqlite

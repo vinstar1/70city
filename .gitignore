@@ -14,6 +14,9 @@ node_modules/
 dist/
 minitool_dist/
 
+# 发版快照与发布记录（数据备份不进 git）
+_releases/
+
 # 环境变量与本地配置
 .env
 .env.*

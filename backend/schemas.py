@@ -9,6 +9,7 @@ Direction = Literal["up", "down", "flat"]
 
 class HealthResponse(BaseModel):
     status: str
+    version: str
     db_exists: bool
     release_count: int
     city_count: int

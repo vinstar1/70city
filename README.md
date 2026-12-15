@@ -18,6 +18,12 @@
 │   └── app.js             # API 对接、缓存、取消竞态请求与 SVG 折线图
 ├── tests/
 │   └── test_api.py        # 后端接口与数据一致性自动化测试
+├── docs/
+│   ├── versions.json      # 版本台账（唯一需要手写的版本记录）
+│   ├── version-board.html # 可打印版本看板（生成物，勿手改）
+│   ├── VERSIONING.md      # 本仓库版本规范与发版流程
+│   └── version_ledger.py  # 台账工具（标准库，Python 3.8+）
+├── VERSION                # 版本号唯一来源
 ├── requirements.txt
 ├── Dockerfile
 └── docker-compose.yml
@@ -42,11 +48,27 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 docker compose up -d --build
 ```
 
+## 版本管理
+
+版本号只有一个来源：根目录 `VERSION`。后端从它读取版本并写入 `/api/health`，核对线上版本时看这个字段：
+
+```bash
+curl -s http://127.0.0.1:8000/api/health   # {"status":"ok","version":"1.0.0",...}
+```
+
+业务版本记录在 `docs/versions.json`，可打印看板是 `docs/version-board.html`（由工具生成，不要手改）。发版流程、版本号定级规则和回滚方式见 `docs/VERSIONING.md`。
+
+```bash
+python docs/version_ledger.py new 1.1.0 "这一版的主题"
+python docs/version_ledger.py build
+python docs/version_ledger.py check --remote
+```
+
 ## 后端 API 接口
 
 | 接口 | 说明 |
 | --- | --- |
-| `GET /api/health` | 健康检查与数据库记录统计 |
+| `GET /api/health` | 健康检查、版本号与数据库记录统计 |
 | `GET /api/meta` | 获取维表元数据（70 城列表按人口排名、住宅类型、面积、指标、年份与数据说明） |
 | `GET /api/series` | 查询指定条件下的最新月份 KPI（环比/同比/累计）及同年 1–12 月环比、同比双折线序列（同时附带累计序列） |
 | `GET /api/ranking` | 查询指定期次与维度下的城市涨跌排行榜（支持按一二三线筛选） |
