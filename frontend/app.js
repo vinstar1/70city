@@ -147,15 +147,13 @@
     var H = els.bx.clientHeight;
     if (!W || !H) return;
 
-    var mom = data.series.mom;
-    var yoy = data.series.yoy;
-    var hasAny = data.series.has_mom || data.series.has_yoy;
+    var ytd = data.series.ytd || [];
+    var hasAny = data.series.has_ytd;
     els.empty.hidden = hasAny;
 
     els.sv.setAttribute("viewBox", "0 0 " + W + " " + H);
 
-    var allVals = mom
-      .concat(yoy)
+    var allVals = ytd
       .filter(function (v) { return v !== null && v !== undefined; })
       .concat([100]);
     var lo = Math.min.apply(null, allVals);
@@ -186,21 +184,16 @@
 
     var cs = getComputedStyle(R);
     var col = function (name) { return cs.getPropertyValue(name).trim(); };
-    var momColor = col("--mom");
-    var yoyColor = col("--yoy");
+    var ytdColor = col("--pri");
     var subColor = col("--sub");
     var lineColor = col("--line");
     var cardColor = col("--card");
 
     var defs =
       '<defs>' +
-      '<linearGradient id="gMom" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="' + momColor + '" stop-opacity="0.14"/>' +
-      '<stop offset="100%" stop-color="' + momColor + '" stop-opacity="0"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="gYoy" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="' + yoyColor + '" stop-opacity="0.12"/>' +
-      '<stop offset="100%" stop-color="' + yoyColor + '" stop-opacity="0"/>' +
+      '<linearGradient id="gYtd" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + ytdColor + '" stop-opacity="0.14"/>' +
+      '<stop offset="100%" stop-color="' + ytdColor + '" stop-opacity="0"/>' +
       '</linearGradient>' +
       '</defs>';
 
@@ -264,42 +257,25 @@
     function buildValueLabels() {
       var placed = [];
       var items = [];
-      var seriesDefs = [
-        { name: "mom", arr: mom, color: momColor, other: yoy },
-        { name: "yoy", arr: yoy, color: yoyColor, other: mom }
-      ];
-
-      seriesDefs.forEach(function (sd) {
-        var validIdxs = [];
-        var minIdx = -1;
-        var maxIdx = -1;
-        for (var k = 0; k < 12; k += 1) {
-          if (sd.arr[k] !== null && sd.arr[k] !== undefined) {
-            validIdxs.push(k);
-            if (minIdx === -1 || sd.arr[k] < sd.arr[minIdx]) minIdx = k;
-            if (maxIdx === -1 || sd.arr[k] > sd.arr[maxIdx]) maxIdx = k;
-          }
+      var validIdxs = [];
+      var minIdx = -1;
+      var maxIdx = -1;
+      for (var k = 0; k < 12; k += 1) {
+        if (ytd[k] !== null && ytd[k] !== undefined) {
+          validIdxs.push(k);
+          if (minIdx === -1 || ytd[k] < ytd[minIdx]) minIdx = k;
+          if (maxIdx === -1 || ytd[k] > ytd[maxIdx]) maxIdx = k;
         }
-        if (validIdxs.length === 0) return;
-        var firstIdx = validIdxs[0];
-        var lastIdx = validIdxs[validIdxs.length - 1];
+      }
+      if (validIdxs.length === 0) return "";
+      var firstIdx = validIdxs[0];
+      var lastIdx = validIdxs[validIdxs.length - 1];
 
-        validIdxs.forEach(function (k) {
-          var prio = 1;
-          if (k === lastIdx || k === firstIdx) prio = 3;
-          else if (k === minIdx || k === maxIdx) prio = 2;
-          var val = sd.arr[k];
-          var otherVal = sd.other[k];
-          var preferAbove = otherVal === null || otherVal === undefined || val >= otherVal;
-          items.push({
-            idx: k,
-            val: val,
-            color: sd.color,
-            name: sd.name,
-            prio: prio,
-            preferAbove: preferAbove
-          });
-        });
+      validIdxs.forEach(function (k) {
+        var prio = 1;
+        if (k === lastIdx || k === firstIdx) prio = 3;
+        else if (k === minIdx || k === maxIdx) prio = 2;
+        items.push({ idx: k, val: ytd[k], prio: prio });
       });
 
       items.sort(function (a, b) {
@@ -326,7 +302,7 @@
         var halfW = (text.length * 5.6) / 2;
         var cx = Math.max(pl + halfW - 2, Math.min(W - pr - halfW + 2, X(it.idx)));
         var py = Y(it.val);
-        var offsets = it.preferAbove ? [-8, -19, 15, 26] : [15, 26, -8, -19];
+        var offsets = [-8, -19, 15, 26];
         var chosenY = null;
         for (var j = 0; j < offsets.length; j += 1) {
           var ty = py + offsets[j];
@@ -340,8 +316,8 @@
         }
         if (chosenY !== null) {
           out +=
-            '<text data-label="' + it.name + '" x="' + cx.toFixed(1) + '" y="' + chosenY.toFixed(1) +
-            '" font-size="10" font-weight="600" text-anchor="middle" fill="' + it.color +
+            '<text data-label="ytd" x="' + cx.toFixed(1) + '" y="' + chosenY.toFixed(1) +
+            '" font-size="10" font-weight="600" text-anchor="middle" fill="' + ytdColor +
             '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' +
             text + "</text>";
         }
@@ -350,8 +326,7 @@
     }
 
     svg +=
-      buildLine(yoy, yoyColor, 2.4, "yoy", "gYoy") +
-      buildLine(mom, momColor, 2.6, "mom", "gMom") +
+      buildLine(ytd, ytdColor, 2.6, "ytd", "gYtd") +
       buildValueLabels() +
       '<line id="cr" y1="' + pt + '" y2="' + (pt + ih) + '" stroke="' + subColor + '" opacity="0"/>';
 
@@ -361,11 +336,9 @@
       pl: pl,
       iw: iw,
       W: W,
-      mom: mom,
-      yoy: yoy,
-      year: data.series.year,
-      momColor: momColor,
-      yoyColor: yoyColor
+      ytd: ytd,
+      ytdColor: ytdColor,
+      year: data.series.year
     };
     els.tp.classList.add("hidden");
   }
@@ -390,10 +363,10 @@
       cr.setAttribute("opacity", "0.55");
     }
 
+    var avgLabel = (i === 0 ? "1月" : "1-" + (i + 1) + "月") + "平均";
     els.tp.innerHTML =
       '<div class="font-bold mb-0.5 text-slate-100">' + chartGeo.year + "年" + (i + 1) + "月</div>" +
-      '<div class="flex items-center"><i class="inline-block w-2 h-2 rounded-full flex-shrink-0 mr-1.5" style="background:' + chartGeo.momColor + '"></i><span>环比：' + formatTipValue(chartGeo.mom[i]) + "</span></div>" +
-      '<div class="flex items-center"><i class="inline-block w-2 h-2 rounded-full flex-shrink-0 mr-1.5" style="background:' + chartGeo.yoyColor + '"></i><span>同比：' + formatTipValue(chartGeo.yoy[i]) + "</span></div>";
+      '<div class="flex items-center"><i class="inline-block w-2 h-2 rounded-full flex-shrink-0 mr-1.5" style="background:' + chartGeo.ytdColor + '"></i><span>' + avgLabel + "：" + formatTipValue(chartGeo.ytd[i]) + "</span></div>";
     els.tp.classList.remove("hidden");
 
     var left = cx + 10;

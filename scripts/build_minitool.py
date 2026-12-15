@@ -163,9 +163,9 @@ def build() -> None:
 
         dwelling_idx_map = {d["code"]: i for i, d in enumerate(dwellings)}
         area_idx_map = {a["code"]: i for i, a in enumerate(areas)}
-        metric_idx_map = {"mom": 0, "yoy": 1}
+        metric_idx_map = {"mom": 0, "yoy": 1, "ytd": 2}
 
-        total_slots = len(city_rows) * 2 * 4 * 2 * max_month
+        total_slots = len(city_rows) * 2 * 4 * 3 * max_month
         slots: list[float | None] = [None] * total_slots
 
         rows = conn.execute(
@@ -173,7 +173,7 @@ def build() -> None:
             SELECT r.month, p.city_id, p.dwelling_code, p.area_code, p.metric_code, p.value
             FROM price_index p
             JOIN release r ON r.release_id = p.release_id
-            WHERE r.year = ? AND p.metric_code IN ('mom', 'yoy')
+            WHERE r.year = ? AND p.metric_code IN ('mom', 'yoy', 'ytd')
             """,
             (year,),
         ).fetchall()
@@ -185,7 +185,7 @@ def build() -> None:
             ai = area_idx_map[row["area_code"]]
             mi = metric_idx_map[row["metric_code"]]
             month_i = int(row["month"]) - 1
-            pos = (((ci * 2 + di) * 4 + ai) * 2 + mi) * max_month + month_i
+            pos = (((ci * 2 + di) * 4 + ai) * 3 + mi) * max_month + month_i
             slots[pos] = float(row["value"])
             filled += 1
 
