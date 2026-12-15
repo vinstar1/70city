@@ -424,7 +424,7 @@
 
     els.pickerMeta.textContent = q
       ? "找到 " + matched.length + " 个匹配城市"
-      : "按常住人口排序 · 共 " + meta.cities.length + " 城";
+      : "共 " + meta.cities.length + " 城";
 
     if (matched.length === 0) {
       els.cityList.innerHTML = '<div class="py-10 px-3 text-center text-[15px] text-slate-500 dark:text-slate-400">未找到匹配城市，请尝试输入城市名或首字母</div>';

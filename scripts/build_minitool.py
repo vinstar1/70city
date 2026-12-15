@@ -3,10 +3,14 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
+import sys
 import zipfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+from backend.db import CITY_ORDER_RANK  # noqa: E402
+
 DB_PATH = BASE_DIR / "stats_2026.sqlite"
 SRC_DIR = BASE_DIR / "minitool"
 DIST_DIR = BASE_DIR / "minitool_dist"
@@ -123,9 +127,11 @@ def build() -> None:
             SELECT c.city_id, c.city_name, c.tier_label, p.province
             FROM dim_city c
             LEFT JOIN city_population p ON p.city_name = c.city_name
-            ORDER BY COALESCE(p.population_rank, 9999) ASC, c.city_id ASC
             """
         ).fetchall()
+        city_rows.sort(
+            key=lambda r: (CITY_ORDER_RANK.get(r["city_name"], len(CITY_ORDER_RANK)), int(r["city_id"]))
+        )
 
         city_index = {int(r["city_id"]): i for i, r in enumerate(city_rows)}
         cities_meta = []

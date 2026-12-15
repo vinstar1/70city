@@ -37,10 +37,11 @@ def test_meta():
     assert data["areas"][0]["label"] == "选择面积"
     assert [m["code"] for m in data["metrics"]] == ["mom", "yoy", "ytd"]
     assert len(data["cities"]) == 70
-    assert data["cities"][0]["city_name"] == "重庆"
-    assert data["cities"][0]["pinyin"] == "chongqing"
-    assert data["cities"][0]["initials"] == "cq"
-    assert data["cities"][-1]["city_name"] == "三亚"
+    assert [c["city_name"] for c in data["cities"][:4]] == ["北京", "上海", "广州", "深圳"]
+    assert data["cities"][0]["city_name"] == "北京"
+    assert data["cities"][0]["pinyin"] == "beijing"
+    assert data["cities"][0]["initials"] == "bj"
+    assert data["cities"][-1]["city_name"] == "大理"
 
 
 def test_series_default_chongqing_dual_lines():

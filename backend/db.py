@@ -107,6 +107,25 @@ CITY_PINYIN: dict[str, tuple[str, str]] = {
     "三亚": ("sanya", "sy"),
 }
 
+# 城市选择列表展示顺序：按 70 城常规口径分组（一线 → 二线 → 三线），
+# 组内按传统行政区划顺序，一线城市固定为“北上广深”。
+CITY_DISPLAY_ORDER: tuple[str, ...] = (
+    # 一线城市
+    "北京", "上海", "广州", "深圳",
+    # 二线城市
+    "天津", "石家庄", "太原", "呼和浩特", "沈阳", "大连", "长春", "哈尔滨",
+    "南京", "杭州", "宁波", "合肥", "福州", "厦门", "南昌", "济南",
+    "青岛", "郑州", "武汉", "长沙", "南宁", "海口", "重庆", "成都",
+    "贵阳", "昆明", "西安", "兰州", "西宁", "银川", "乌鲁木齐",
+    # 三线城市
+    "唐山", "秦皇岛", "包头", "丹东", "锦州", "吉林", "牡丹江",
+    "无锡", "徐州", "扬州", "温州", "金华", "蚌埠", "安庆",
+    "泉州", "九江", "赣州", "济宁", "烟台", "洛阳", "平顶山",
+    "宜昌", "襄阳", "岳阳", "常德", "惠州", "湛江", "韶关",
+    "桂林", "北海", "三亚", "泸州", "南充", "遵义", "大理",
+)
+CITY_ORDER_RANK = {name: idx for idx, name in enumerate(CITY_DISPLAY_ORDER)}
+
 
 class NotFoundError(Exception):
     """Raised when a requested resource does not exist."""
@@ -230,6 +249,25 @@ def get_meta(db_path: Optional[Path] = None) -> dict:
             ).fetchall()
         ]
 
+        city_rows = conn.execute(
+            """
+            SELECT c.city_id,
+                   c.city_name,
+                   c.tier,
+                   c.tier_label,
+                   p.population_wan,
+                   p.population_rank,
+                   p.province
+            FROM dim_city c
+            LEFT JOIN city_population p ON p.city_name = c.city_name
+            """
+        ).fetchall()
+        city_rows.sort(
+            key=lambda row: (
+                CITY_ORDER_RANK.get(row["city_name"], len(CITY_DISPLAY_ORDER)),
+                row["city_id"],
+            )
+        )
         cities = [
             {
                 "city_id": row["city_id"],
@@ -242,20 +280,7 @@ def get_meta(db_path: Optional[Path] = None) -> dict:
                 "pinyin": CITY_PINYIN.get(row["city_name"], ("", ""))[0],
                 "initials": CITY_PINYIN.get(row["city_name"], ("", ""))[1],
             }
-            for row in conn.execute(
-                """
-                SELECT c.city_id,
-                       c.city_name,
-                       c.tier,
-                       c.tier_label,
-                       p.population_wan,
-                       p.population_rank,
-                       p.province
-                FROM dim_city c
-                LEFT JOIN city_population p ON p.city_name = c.city_name
-                ORDER BY COALESCE(p.population_rank, 9999) ASC, c.city_id ASC
-                """
-            ).fetchall()
+            for row in city_rows
         ]
 
     return {
