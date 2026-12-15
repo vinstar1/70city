@@ -23,8 +23,7 @@
     card: $("card"),
     tt: $("tt"),
     bx: $("bx"),
-    sv: $("sv"),
-    tp: $("tp"),
+    momGrid: $("momGrid"),
     empty: $("empty"),
     ft: $("ft"),
     cityModal: $("cityModal"),
@@ -39,7 +38,6 @@
   var meta = null;
   var selectedCityId = "";
   var currentData = null;
-  var chartGeo = null;
   var activeController = null;
   var seriesCache = new Map();
 
@@ -134,252 +132,46 @@
     els.ft.textContent = "来源：国家统计局 · 截至" + q.year + "年" + data.latest_month + "月（" + data.latest_publish_date + "发布）";
   }
 
-  function niceStep(range) {
-    var w = range / 4;
-    var p = Math.pow(10, Math.floor(Math.log(w) / Math.LN10));
-    var n = w / p;
-    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  function momDelta(v) {
+    if (v === null || v === undefined) return null;
+    var delta = Number((v - 100).toFixed(1));
+    if (Math.abs(delta) < 0.05) return 0;
+    return delta;
+  }
+
+  function formatMomPct(delta) {
+    if (delta === null) return "--";
+    var sign = delta > 0 ? "+" : "";
+    return sign + delta.toFixed(1) + "%";
   }
 
   function drawChart(data) {
     if (!data) return;
-    var W = els.bx.clientWidth;
-    var H = els.bx.clientHeight;
-    if (!W || !H) return;
-
-    var ytd = data.series.ytd || [];
-    var hasAny = data.series.has_ytd;
+    var mom = data.series.mom || [];
+    var hasAny = data.series.has_mom;
     els.empty.hidden = hasAny;
-
-    els.sv.setAttribute("viewBox", "0 0 " + W + " " + H);
-
-    var allVals = ytd
-      .filter(function (v) { return v !== null && v !== undefined; })
-      .concat([100]);
-    var lo = Math.min.apply(null, allVals);
-    var hi = Math.max.apply(null, allVals);
-    if (hi - lo < 1) {
-      lo -= 0.5;
-      hi += 0.5;
+    els.momGrid.hidden = !hasAny;
+    if (!hasAny) {
+      els.momGrid.innerHTML = "";
+      return;
     }
 
-    var sp = niceStep(hi - lo);
-    var a = lo;
-    var b = hi;
-    lo = Math.floor(lo / sp) * sp;
-    hi = Math.ceil(hi / sp) * sp;
-    if (a - lo < sp * 0.2) lo -= sp;
-    if (hi - b < sp * 0.2) hi += sp;
-
-    var pl = 42;
-    var pr = 18;
-    var pt = 22;
-    var pb = 28;
-    var iw = W - pl - pr;
-    var ih = H - pt - pb;
-    if (iw <= 20 || ih <= 20) return;
-
-    var X = function (i) { return pl + (iw * i) / 11; };
-    var Y = function (v) { return pt + ih * (1 - (v - lo) / (hi - lo)); };
-
-    var cs = getComputedStyle(R);
-    var col = function (name) { return cs.getPropertyValue(name).trim(); };
-    var ytdColor = col("--pri");
-    var subColor = col("--sub");
-    var lineColor = col("--line");
-    var cardColor = col("--card");
-
-    var defs =
-      '<defs>' +
-      '<linearGradient id="gYtd" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="' + ytdColor + '" stop-opacity="0.14"/>' +
-      '<stop offset="100%" stop-color="' + ytdColor + '" stop-opacity="0"/>' +
-      '</linearGradient>' +
-      '</defs>';
-
-    var svg = defs;
-    for (var v = lo; v <= hi + 1e-9; v += sp) {
-      var y = Y(v);
-      var isBase = Math.abs(v - 100) < 1e-9;
-      svg +=
-        '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="' + (isBase ? subColor : lineColor) + '"' +
-        (isBase ? ' stroke-dasharray="4 3" stroke-opacity="0.7"' : "") + "/>" +
-        '<text x="' + (pl - 28) + '" y="' + (y + 5) + '" font-size="12" font-weight="' + (isBase ? "700" : "400") + '" text-anchor="start" fill="' + subColor + '">' + (+v.toFixed(2)) + "</text>";
-    }
-
-    var compactMonth = iw < 320;
+    var html = "";
     for (var i = 0; i < 12; i += 1) {
-      var label = compactMonth ? (i === 11 ? "12月" : String(i + 1)) : (i + 1) + "月";
-      svg += '<text x="' + X(i) + '" y="' + (H - 7) + '" font-size="12" text-anchor="middle" fill="' + subColor + '">' + label + "</text>";
-    }
-
-    var baseBottomY = pt + ih;
-    var buildLine = function (arr, strokeColor, width, seriesName, gradId) {
-      var d = "";
-      var areaD = "";
-      var segStartX = null;
-      var lastX = null;
-      var pen = false;
-      var dots = "";
-      arr.forEach(function (val, idx) {
-        if (val === null || val === undefined) {
-          if (pen && segStartX !== null && lastX !== null) {
-            areaD += "L" + lastX + " " + baseBottomY + " L" + segStartX + " " + baseBottomY + " Z ";
-          }
-          pen = false;
-          segStartX = null;
-          return;
-        }
-        var x = X(idx);
-        var py = Y(val);
-        if (!pen) {
-          d += "M" + x + " " + py + " ";
-          areaD += "M" + x + " " + py + " ";
-          segStartX = x;
-        } else {
-          d += "L" + x + " " + py + " ";
-          areaD += "L" + x + " " + py + " ";
-        }
-        lastX = x;
-        pen = true;
-        dots += '<circle data-series="' + seriesName + '" cx="' + x + '" cy="' + py + '" r="3.6" fill="' + cardColor + '" stroke="' + strokeColor + '" stroke-width="2.2"/>';
-      });
-      if (pen && segStartX !== null && lastX !== null) {
-        areaD += "L" + lastX + " " + baseBottomY + " L" + segStartX + " " + baseBottomY + " Z ";
+      var delta = momDelta(mom[i]);
+      var cls = "hpi-mom-tile is-empty";
+      if (delta !== null) {
+        if (delta > 0) cls = "hpi-mom-tile is-up";
+        else if (delta < 0) cls = "hpi-mom-tile is-down";
+        else cls = "hpi-mom-tile is-flat";
       }
-      var fill = areaD ? '<path d="' + areaD + '" fill="url(#' + gradId + ')" stroke="none"/>' : "";
-      var path = d
-        ? '<path data-series="' + seriesName + '" d="' + d + '" fill="none" stroke="' + strokeColor + '" stroke-width="' + width + '" stroke-linejoin="round" stroke-linecap="round"/>'
-        : "";
-      return fill + path + dots;
-    };
-
-    function buildValueLabels() {
-      var placed = [];
-      var items = [];
-      var validIdxs = [];
-      var minIdx = -1;
-      var maxIdx = -1;
-      for (var k = 0; k < 12; k += 1) {
-        if (ytd[k] !== null && ytd[k] !== undefined) {
-          validIdxs.push(k);
-          if (minIdx === -1 || ytd[k] < ytd[minIdx]) minIdx = k;
-          if (maxIdx === -1 || ytd[k] > ytd[maxIdx]) maxIdx = k;
-        }
-      }
-      if (validIdxs.length === 0) return "";
-      var firstIdx = validIdxs[0];
-      var lastIdx = validIdxs[validIdxs.length - 1];
-
-      validIdxs.forEach(function (k) {
-        var prio = 1;
-        if (k === lastIdx || k === firstIdx) prio = 3;
-        else if (k === minIdx || k === maxIdx) prio = 2;
-        items.push({ idx: k, val: ytd[k], prio: prio });
-      });
-
-      items.sort(function (a, b) {
-        if (b.prio !== a.prio) return b.prio - a.prio;
-        return a.idx - b.idx;
-      });
-
-      function collides(box) {
-        for (var p = 0; p < placed.length; p += 1) {
-          var o = placed[p];
-          if (!(box.x2 < o.x1 || box.x1 > o.x2 || box.y2 < o.y1 || box.y1 > o.y2)) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      var out = "";
-      var minY = 12;
-      var maxY = pt + ih - 3;
-
-      items.forEach(function (it) {
-        var text = it.val.toFixed(1);
-        var halfW = (text.length * 5.6) / 2;
-        var cx = Math.max(pl + halfW - 2, Math.min(W - pr - halfW + 2, X(it.idx)));
-        var py = Y(it.val);
-        var offsets = [-8, -19, 15, 26];
-        var chosenY = null;
-        for (var j = 0; j < offsets.length; j += 1) {
-          var ty = py + offsets[j];
-          if (ty < minY || ty > maxY) continue;
-          var box = { x1: cx - halfW - 1.5, y1: ty - 10, x2: cx + halfW + 1.5, y2: ty + 1.5 };
-          if (!collides(box)) {
-            chosenY = ty;
-            placed.push(box);
-            break;
-          }
-        }
-        if (chosenY !== null) {
-          out +=
-            '<text data-label="ytd" x="' + cx.toFixed(1) + '" y="' + chosenY.toFixed(1) +
-            '" font-size="10" font-weight="600" text-anchor="middle" fill="' + ytdColor +
-            '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' +
-            text + "</text>";
-        }
-      });
-      return out;
+      html +=
+        '<div class="' + cls + '" role="listitem">' +
+        '<span class="hpi-mom-month">' + (i + 1) + "月</span>" +
+        '<span class="hpi-mom-pct">' + formatMomPct(delta) + "</span>" +
+        "</div>";
     }
-
-    svg +=
-      buildLine(ytd, ytdColor, 2.6, "ytd", "gYtd") +
-      buildValueLabels() +
-      '<line id="cr" y1="' + pt + '" y2="' + (pt + ih) + '" stroke="' + subColor + '" opacity="0"/>';
-
-    els.sv.innerHTML = svg;
-    chartGeo = {
-      X: X,
-      pl: pl,
-      iw: iw,
-      W: W,
-      ytd: ytd,
-      ytdColor: ytdColor,
-      year: data.series.year
-    };
-    els.tp.classList.add("hidden");
-  }
-
-  function formatTipValue(v) {
-    if (v === null || v === undefined) return "暂无";
-    var delta = Number((v - 100).toFixed(1));
-    var sign = delta > 0 ? "+" : "";
-    return v.toFixed(1) + "（" + sign + delta.toFixed(1) + "%）";
-  }
-
-  function showTooltip(clientX) {
-    if (!chartGeo) return;
-    var rect = els.bx.getBoundingClientRect();
-    var x = clientX - rect.left;
-    var i = Math.max(0, Math.min(11, Math.round(((x - chartGeo.pl) / chartGeo.iw) * 11)));
-    var cx = chartGeo.X(i);
-    var cr = els.sv.querySelector("#cr");
-    if (cr) {
-      cr.setAttribute("x1", cx);
-      cr.setAttribute("x2", cx);
-      cr.setAttribute("opacity", "0.55");
-    }
-
-    var avgLabel = (i === 0 ? "1月" : "1-" + (i + 1) + "月") + "平均";
-    els.tp.innerHTML =
-      '<div class="font-bold mb-0.5 text-slate-100">' + chartGeo.year + "年" + (i + 1) + "月</div>" +
-      '<div class="flex items-center"><i class="inline-block w-2 h-2 rounded-full flex-shrink-0 mr-1.5" style="background:' + chartGeo.ytdColor + '"></i><span>' + avgLabel + "：" + formatTipValue(chartGeo.ytd[i]) + "</span></div>";
-    els.tp.classList.remove("hidden");
-
-    var left = cx + 10;
-    if (left + els.tp.offsetWidth > chartGeo.W - 4) {
-      left = cx - els.tp.offsetWidth - 10;
-    }
-    els.tp.style.left = Math.max(4, left) + "px";
-  }
-
-  function hideTooltip() {
-    els.tp.classList.add("hidden");
-    var cr = els.sv.querySelector("#cr");
-    if (cr) cr.setAttribute("opacity", "0");
+    els.momGrid.innerHTML = html;
   }
 
   function renderCityList(keyword) {
@@ -588,14 +380,6 @@
       loadSeries(true);
     }
   });
-
-  els.bx.addEventListener("pointerdown", function (e) { showTooltip(e.clientX); });
-  els.bx.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "mouse" || e.buttons) {
-      showTooltip(e.clientX);
-    }
-  });
-  els.bx.addEventListener("pointerleave", hideTooltip);
 
   if (typeof window.ResizeObserver === "function") {
     new window.ResizeObserver(function () { drawChart(currentData); }).observe(els.bx);
