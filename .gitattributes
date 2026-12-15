@@ -1,0 +1,16 @@
+# 统一换行符：仓库内以 LF 存储，检出时按平台自动转换
+* text=auto
+
+*.py  text eol=lf
+*.js  text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md  text eol=lf
+*.yml text eol=lf
+
+# 二进制文件不做换行转换
+*.sqlite binary
+*.zip    binary
+*.png    binary
+*.jpg    binary
+*.ico    binary

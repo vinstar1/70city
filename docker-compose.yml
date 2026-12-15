@@ -1,0 +1,12 @@
+services:
+  hpi-dashboard:
+    build: .
+    container_name: hpi-70city-dashboard
+    ports:
+      - "8000:8000"
+    environment:
+      HPI_DB_PATH: /app/stats_2026.sqlite
+      HPI_CORS_ORIGINS: "*"
+    volumes:
+      - ./stats_2026.sqlite:/app/stats_2026.sqlite:ro
+    restart: unless-stopped

@@ -1,0 +1,11 @@
+{
+  "name": "70city-hpi-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./styles/tailwind.input.css -o ./frontend/styles.css --minify && tailwindcss -i ./styles/tailwind.input.css -o ./minitool/styles.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

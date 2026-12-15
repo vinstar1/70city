@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>70城住宅价格指数</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M6 21l6-6 5 4 9-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
+  <div id="hpi" data-api-base="" class="w-full flex flex-col px-3 overflow-y-auto bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
+    <div class="w-full max-w-[520px] mx-auto flex-1 min-h-[420px] flex flex-col">
+      <header class="flex items-center justify-between flex-shrink-0 mb-2.5">
+        <div class="flex items-center min-w-0">
+          <span class="inline-block w-1 h-5 rounded-full bg-brand-500 mr-2 flex-shrink-0" aria-hidden="true"></span>
+          <h1 class="text-[19px] font-bold tracking-tight leading-snug text-slate-900 dark:text-slate-50 truncate">70城住宅价格指数</h1>
+        </div>
+        <div class="flex items-center flex-shrink-0 ml-2 space-x-1.5">
+          <span id="period" class="text-[12px] font-semibold text-brand-700 bg-brand-50 border border-brand-100 dark:text-blue-300 dark:bg-surface-subtleDark dark:border-surface-borderDark px-2.5 py-1 rounded-full whitespace-nowrap">加载中...</span>
+          <select id="sY" class="h-7 text-[13px] font-semibold px-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 dark:border-surface-borderDark dark:bg-surface-cardDark dark:text-slate-100" aria-label="年份" hidden></select>
+        </div>
+      </header>
+
+      <div id="err" role="alert" hidden class="flex items-center justify-between mb-2 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-300 text-[13px] flex-shrink-0">
+        <span id="errMsg">数据加载失败</span>
+        <button type="button" id="retryBtn" class="ml-2 px-2.5 py-1 rounded-lg border border-current text-[13px] font-semibold flex-shrink-0">重试</button>
+      </div>
+
+      <main id="card" class="hpi-card flex-1 min-h-[250px] flex flex-col bg-white dark:bg-surface-cardDark rounded-2xl border border-slate-200 dark:border-surface-borderDark shadow-card px-3.5 pt-3 pb-2.5 transition-opacity duration-150">
+        <div class="flex items-center justify-between flex-shrink-0 pb-2 mb-1 border-b border-slate-100 dark:border-surface-borderDark">
+          <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0 truncate">加载中...</div>
+          <div id="lg" class="flex items-center flex-shrink-0 ml-2 space-x-2" aria-label="图例">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-brand-50 text-brand-600 dark:bg-surface-subtleDark dark:text-blue-400 whitespace-nowrap">
+              <i class="inline-block w-2 h-2 rounded-full bg-brand-500 dark:bg-blue-400 mr-1.5"></i>环比
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-amberx-50 text-amberx-600 dark:bg-surface-subtleDark dark:text-orange-400 whitespace-nowrap">
+              <i class="inline-block w-2 h-2 rounded-full bg-amberx-500 dark:bg-orange-400 mr-1.5"></i>同比
+            </span>
+          </div>
+        </div>
+        <div id="bx" class="hpi-chart-box relative flex-1 min-h-[210px]">
+          <svg id="sv" role="img" aria-label="环比与同比价格指数双折线图" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full block"></svg>
+          <div id="tp" aria-hidden="true" class="hpi-tip hidden absolute top-2 pointer-events-none text-white text-[13px] px-3 py-2 rounded-xl leading-relaxed whitespace-nowrap shadow-tip border border-slate-700"></div>
+          <div id="empty" hidden class="absolute top-0 right-0 bottom-0 left-0 flex items-center justify-center text-[14px] text-slate-500 dark:text-slate-400 pointer-events-none">暂无该条件下的趋势数据</div>
+        </div>
+      </main>
+
+      <section class="flex items-stretch flex-shrink-0 mt-2.5 space-x-2" aria-label="筛选条件">
+        <button type="button" id="cityBtn" disabled aria-haspopup="dialog" aria-expanded="false" aria-label="选择城市，支持搜索" class="flex-[1.08] min-w-0 h-[44px] px-2.5 rounded-xl bg-white dark:bg-surface-cardDark border border-slate-200 dark:border-surface-borderDark shadow-control text-[15px] font-semibold text-slate-800 dark:text-slate-100 flex items-center text-left cursor-pointer active:opacity-80 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <svg class="w-4 h-4 text-brand-500 dark:text-blue-400 flex-shrink-0 mr-1.5" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.7"></circle>
+            <line x1="10.6" y1="10.6" x2="14" y2="14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></line>
+          </svg>
+          <span id="cityLabel" class="flex-1 min-w-0 truncate">重庆</span>
+          <span class="text-[11px] text-slate-400 dark:text-slate-500 flex-shrink-0 ml-1" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <select id="sT" disabled aria-label="住宅类型" class="hpi-sel flex-[0.96] min-w-0 h-[44px] px-2 rounded-xl bg-white dark:bg-surface-cardDark border border-slate-200 dark:border-surface-borderDark shadow-control text-[15px] font-semibold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+
+        <select id="sS" disabled aria-label="面积分类" class="hpi-sel flex-[1.18] min-w-0 h-[44px] px-2 rounded-xl bg-white dark:bg-surface-cardDark border border-slate-200 dark:border-surface-borderDark shadow-control text-[15px] font-semibold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+      </section>
+
+      <footer id="ft" class="flex-shrink-0 mt-2 text-[12px] text-slate-500 dark:text-slate-400 text-center leading-tight"></footer>
+    </div>
+
+    <div id="cityModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" hidden class="fixed top-0 right-0 bottom-0 left-0 z-50 flex flex-col justify-end items-center">
+      <div id="pickerBackdrop" class="hpi-backdrop absolute top-0 right-0 bottom-0 left-0"></div>
+      <div class="hpi-sheet relative z-10 w-full max-w-[520px] h-[76%] max-h-[540px] bg-white dark:bg-surface-cardDark rounded-t-3xl border-t border-slate-200 dark:border-surface-borderDark shadow-sheet flex flex-col px-4 pt-2.5">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-3 flex-shrink-0" aria-hidden="true"></div>
+        <div class="flex items-center justify-between flex-shrink-0 mb-2.5">
+          <div id="pickerTitle" class="text-[16px] font-bold text-slate-900 dark:text-slate-50">选择城市</div>
+          <button type="button" id="pickerClose" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-subtleDark text-slate-700 dark:text-slate-200 text-[14px] font-semibold cursor-pointer active:opacity-75">关闭</button>
+        </div>
+        <div class="relative flex items-center flex-shrink-0 mb-2">
+          <svg class="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.7"></circle>
+            <line x1="10.6" y1="10.6" x2="14" y2="14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></line>
+          </svg>
+          <input id="citySearch" type="search" placeholder="搜索城市、省份或拼音（如 上海 / sh）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="hpi-search w-full h-[42px] pl-9 pr-9 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-900 dark:text-slate-100 placeholder-slate-400 text-[16px] focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <button type="button" id="citySearchClear" aria-label="清空搜索" hidden class="absolute right-2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-[17px] leading-none flex items-center justify-center cursor-pointer">&times;</button>
+        </div>
+        <div id="pickerMeta" class="text-[13px] text-slate-500 dark:text-slate-400 flex-shrink-0 mb-2">按常住人口排序 · 共 70 城</div>
+        <div id="cityList" class="hpi-picker-body flex-1 min-h-0 overflow-y-auto pb-1"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

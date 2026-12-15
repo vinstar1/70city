@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: #E2E8F0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #F4F6FA;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1, p {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select {
+    font-family: inherit;
+    font-size: 100%;
+    margin: 0;
+    color: inherit;
+  }
+
+  button {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  html {
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overflow: hidden;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html,
+    body {
+      background-color: #0B0F19;
+    }
+  }
+}
+
+/* Theme custom properties for SVG rendering & safe-area mobile 1-screen fit */
+#hpi {
+  --card: #FFFFFF;
+  --sub: #64748B;
+  --line: #E6ECF5;
+  --pri: #2563EB;
+  --mom: #2563EB;
+  --yoy: #EA7A1C;
+  height: 100%;
+  height: 100vh;
+  height: var(--app-height, 100vh);
+  padding-top: 12px;
+  padding-top: calc(12px + var(--content-top, var(--safe-area-inset-top, 0px)));
+  padding-bottom: 10px;
+  padding-bottom: calc(10px + var(--safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  #hpi {
+    padding-top: calc(12px + var(--content-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))));
+    padding-bottom: calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #hpi {
+    --card: #131926;
+    --sub: #94A3B8;
+    --line: #243047;
+    --pri: #60A5FA;
+    --mom: #60A5FA;
+    --yoy: #FB923C;
+  }
+}
+
+#hpi .hpi-card.loading {
+  opacity: 0.65;
+}
+
+#hpi .hpi-chart-box {
+  touch-action: pan-y;
+}
+
+#hpi .hpi-sel {
+  line-height: 40px;
+}
+
+#hpi .hpi-tip {
+  background-color: rgba(15, 23, 42, 0.94);
+  font-variant-numeric: tabular-nums;
+}
+
+#hpi .hpi-backdrop {
+  background-color: rgba(15, 23, 42, 0.48);
+}
+
+#hpi .hpi-sheet {
+  padding-bottom: calc(12px + var(--safe-area-inset-bottom, 0px));
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  #hpi .hpi-sheet {
+    padding-bottom: calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+#hpi .hpi-picker-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+#hpi .hpi-search {
+  -webkit-appearance: none;
+}
+
+#hpi [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 359px) {
+  #hpi {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
