@@ -23,7 +23,7 @@
     card: $("card"),
     tt: $("tt"),
     bx: $("bx"),
-    momGrid: $("momGrid"),
+    sv: $("sv"),
     empty: $("empty"),
     ft: $("ft"),
     cityModal: $("cityModal"),
@@ -145,33 +145,158 @@
     return sign + delta.toFixed(1) + "%";
   }
 
+  function formatAxisPct(v) {
+    if (Math.abs(v) < 0.0005) return "0.0%";
+    return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+  }
+
+  function niceStep(range) {
+    var w = range / 4;
+    var p = Math.pow(10, Math.floor(Math.log(w) / Math.LN10));
+    var n = w / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  }
+
   function drawChart(data) {
     if (!data) return;
     var mom = data.series.mom || [];
     var hasAny = data.series.has_mom;
     els.empty.hidden = hasAny;
-    els.momGrid.hidden = !hasAny;
-    if (!hasAny) {
-      els.momGrid.innerHTML = "";
-      return;
+    els.sv.style.display = hasAny ? "block" : "none";
+    if (!hasAny) { els.sv.innerHTML = ""; return; }
+    var W = els.bx.clientWidth;
+    var H = els.bx.clientHeight;
+    if (!W || !H) return;
+    els.sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    // 用环比指数链式还原年内价格指数，得到每月 K 线的开盘/收盘
+    var candles = [];
+    var level = 100;
+    for (var i = 0; i < 12; i += 1) {
+      var v = mom[i];
+      if (v === null || v === undefined) continue;
+      var openLevel = level;
+      var closeLevel = level * v / 100;
+      candles.push({
+        month: i + 1,
+        openPct: openLevel - 100,
+        closePct: closeLevel - 100,
+        delta: momDelta(v)
+      });
+      level = closeLevel;
+    }
+    if (!candles.length) { els.sv.innerHTML = ""; return; }
+
+    var cs = getComputedStyle(R);
+    var col = function (name) { return cs.getPropertyValue(name).trim(); };
+    var upColor = "#E53935";
+    var downColor = "#16A34A";
+    var subColor = col("--sub");
+    var lineColor = col("--line");
+    var cardColor = col("--card");
+
+    var vals = [0];
+    candles.forEach(function (c) { vals.push(c.openPct, c.closePct); });
+    var lo = Math.min.apply(null, vals);
+    var hi = Math.max.apply(null, vals);
+    if (hi - lo < 0.4) {
+      var mid = (hi + lo) / 2;
+      lo = mid - 0.2;
+      hi = mid + 0.2;
+    }
+    var sp = niceStep(hi - lo);
+    var origLo = lo;
+    var origHi = hi;
+    lo = Math.floor(lo / sp) * sp;
+    hi = Math.ceil(hi / sp) * sp;
+    if (origLo - lo < sp * 0.2) lo -= sp;
+    if (hi - origHi < sp * 0.2) hi += sp;
+
+    var pl = 48;
+    var pr = 12;
+    var pt = 30;
+    var pb = 26;
+    var iw = W - pl - pr;
+    var ih = H - pt - pb;
+    if (iw <= 30 || ih <= 30) return;
+
+    function Y(v) {
+      return pt + ih * (1 - (v - lo) / (hi - lo));
     }
 
-    var html = "";
-    for (var i = 0; i < 12; i += 1) {
-      var delta = momDelta(mom[i]);
-      var cls = "hpi-mom-tile is-empty";
-      if (delta !== null) {
-        if (delta > 0) cls = "hpi-mom-tile is-up";
-        else if (delta < 0) cls = "hpi-mom-tile is-down";
-        else cls = "hpi-mom-tile is-flat";
-      }
-      html +=
-        '<div class="' + cls + '" role="listitem">' +
-        '<span class="hpi-mom-month">' + (i + 1) + "月</span>" +
-        '<span class="hpi-mom-pct">' + formatMomPct(delta) + "</span>" +
-        "</div>";
+    var svg = "";
+    for (var gv = lo; gv <= hi + 1e-9; gv += sp) {
+      var gy = Y(gv);
+      var isZero = Math.abs(gv) < 1e-9;
+      svg +=
+        '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + gy + '" y2="' + gy + '" stroke="' + (isZero ? subColor : lineColor) + '"' +
+        (isZero ? ' stroke-dasharray="4 3" stroke-opacity="0.7"' : "") + "/>" +
+        '<text x="4" y="' + (gy + 4) + '" font-size="11" font-weight="' + (isZero ? "700" : "400") + '" text-anchor="start" fill="' + subColor + '">' + formatAxisPct(gv) + "</text>";
     }
-    els.momGrid.innerHTML = html;
+
+    var n = candles.length;
+    var slotW = iw / n;
+    var bodyW = Math.max(8, Math.min(22, slotW * 0.46));
+    var compactMonth = slotW < 27;
+    var placedLabels = [];
+    function labelCollides(box) {
+      for (var p = 0; p < placedLabels.length; p += 1) {
+        var o = placedLabels[p];
+        if (!(box.x2 < o.x1 || box.x1 > o.x2 || box.y2 < o.y1 || box.y1 > o.y2)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    candles.forEach(function (c, idx) {
+      var cx = pl + slotW * (idx + 0.5);
+      var yo = Y(c.openPct);
+      var yc = Y(c.closePct);
+      var top = Math.min(yo, yc);
+      var bottom = Math.max(yo, yc);
+      var h = Math.max(2, bottom - top);
+      var isUp = c.delta > 0;
+      var isDown = c.delta < 0;
+      var color = isUp ? upColor : (isDown ? downColor : subColor);
+      if (isUp) {
+        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + cardColor + '" stroke="' + upColor + '" stroke-width="1.6"/>';
+      } else if (isDown) {
+        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + downColor + '" stroke="' + downColor + '" stroke-width="1.2"/>';
+      } else {
+        var ym = Y(c.closePct);
+        svg += '<line x1="' + (cx - bodyW / 2).toFixed(1) + '" x2="' + (cx + bodyW / 2).toFixed(1) + '" y1="' + ym.toFixed(1) + '" y2="' + ym.toFixed(1) + '" stroke="' + subColor + '" stroke-width="2" stroke-linecap="round"/>';
+      }
+      var pctText = formatMomPct(c.delta);
+      var fontSize = compactMonth ? 9 : 10;
+      var textW = pctText.length * fontSize * 0.62;
+      var candidates = [
+        top - 6,
+        bottom + fontSize + 3,
+        top - 6 - (fontSize + 3),
+        bottom + fontSize * 2 + 6
+      ];
+      var labelY = candidates[0];
+      for (var ci = 0; ci < candidates.length; ci += 1) {
+        var ly = candidates[ci];
+        var box = { x1: cx - textW / 2 - 1, x2: cx + textW / 2 + 1, y1: ly - fontSize, y2: ly + 2 };
+        if (box.y1 < 8 || box.y2 > H - pb - 2) continue;
+        if (!labelCollides(box)) {
+          labelY = ly;
+          placedLabels.push(box);
+          break;
+        }
+        if (ci === candidates.length - 1) {
+          labelY = ly;
+          placedLabels.push(box);
+        }
+      }
+      svg +=
+        '<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" font-size="' + fontSize + '" font-weight="700" text-anchor="middle" fill="' + color + '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' + pctText + "</text>";
+      var mLabel = compactMonth ? String(c.month) : c.month + "月";
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 7) + '" font-size="' + (compactMonth ? 10 : 11) + '" text-anchor="middle" fill="' + subColor + '">' + mLabel + "</text>";
+    });
+
+    els.sv.innerHTML = svg;
   }
 
   function renderCityList(keyword) {

@@ -14,6 +14,9 @@ node_modules/
 dist/
 minitool_dist/
 
+# 数据库文件必须随代码同步到 GitHub，禁止忽略
+!stats_2026.sqlite
+
 # 发版快照与发布记录（数据备份不进 git）
 _releases/
 
