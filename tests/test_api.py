@@ -19,8 +19,8 @@ def test_health():
     assert data["version"] == APP_VERSION
     assert data["db_exists"] is True
     assert data["city_count"] == 70
-    assert data["release_count"] == 23
-    assert data["record_count"] == 37520
+    assert data["release_count"] == 143
+    assert data["record_count"] == 184796
 
 
 def test_meta():
@@ -30,7 +30,8 @@ def test_meta():
 
     assert data["dataset"]["latest_year"] == 2026
     assert data["dataset"]["latest_month"] == 11
-    assert data["years"] == [2026, 2025]
+    assert data["dataset"]["period"] == "2015-01 ~ 2026-11"
+    assert data["years"] == list(range(2026, 2014, -1))
     assert [d["code"] for d in data["dwellings"]] == ["new", "second"]
     assert [d["short_name"] for d in data["dwellings"]] == ["新房", "二手房"]
     assert [a["code"] for a in data["areas"]] == ["all", "le90", "90to144", "gt144"]
@@ -139,7 +140,7 @@ def test_series_validation_errors():
     assert client.get("/api/series", params={"dwelling": "invalid"}).status_code == 400
     assert client.get("/api/series", params={"area": "invalid"}).status_code == 400
     assert client.get("/api/series", params={"city": "不存在城市"}).status_code == 404
-    assert client.get("/api/series", params={"year": 2020}).status_code == 404
+    assert client.get("/api/series", params={"year": 2014}).status_code == 404
 
 
 def test_ranking():
@@ -154,11 +155,66 @@ def test_ranking():
     assert {item["city_name"] for item in data["items"]} == {"北京", "上海", "广州", "深圳"}
 
 
+def test_series_2015_history_without_ytd():
+    resp = client.get(
+        "/api/series",
+        params={"city": "北京", "dwelling": "new", "area": "all", "year": 2015},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+
+    assert data["query"]["year"] == 2015
+    assert data["latest_month"] == 12
+    kpi = {item["code"]: item for item in data["kpi"]}
+    assert kpi["mom"]["value"] == 100.5
+    assert kpi["yoy"]["value"] == 110.4
+    assert kpi["ytd"]["value"] is None
+
+    assert data["series"]["mom"][0] == 99.9
+    assert data["series"]["yoy"][0] == 96.0
+    assert data["series"]["mom"][11] == 100.5
+    assert data["series"]["yoy"][11] == 110.4
+    assert data["series"]["has_ytd"] is False
+    assert all(v is None for v in data["series"]["ytd"])
+
+
+def test_series_2023_has_ytd():
+    resp = client.get(
+        "/api/series",
+        params={"city": "北京", "dwelling": "new", "area": "all", "year": 2023},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+
+    assert data["latest_month"] == 12
+    assert data["series"]["has_ytd"] is True
+    assert data["series"]["ytd"][0] == 105.2
+    assert data["series"]["ytd"][11] == 103.5
+    kpi = {item["code"]: item for item in data["kpi"]}
+    assert kpi["ytd"]["value"] == 103.5
+
+
+def test_series_2024_january_without_ytd():
+    resp = client.get(
+        "/api/series",
+        params={"city": "北京", "dwelling": "new", "area": "all", "year": 2024},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+
+    assert data["latest_month"] == 12
+    assert data["series"]["ytd"][0] is None
+    assert data["series"]["ytd"][1] == 101.1
+    assert data["series"]["ytd"][11] == 97.6
+    kpi = {item["code"]: item for item in data["kpi"]}
+    assert kpi["ytd"]["value"] == 97.6
+
+
 def test_releases():
     resp = client.get("/api/releases")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["total"] == 23
+    assert data["total"] == 143
     oct_release = next(r for r in data["releases"] if r["year"] == 2026 and r["month"] == 10)
     assert len(oct_release["articles"]) >= 1
 
