@@ -101,7 +101,28 @@
 }
 
 #hpi .hpi-chart-box {
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
+}
+
+#hpi .hpi-chart-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  cursor: crosshair;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#hpi .hpi-chart-scroll.is-dragging {
+  cursor: grabbing;
+}
+
+#hpi .hpi-chart-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+#hpi .hpi-quote {
+  font-variant-numeric: tabular-nums;
 }
 
 #hpi .hpi-sel {

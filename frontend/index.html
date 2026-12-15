@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>70城住宅价格指数</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M6 21l6-6 5 4 9-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20261215-5">
 </head>
 <body class="bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
   <div id="hpi" data-api-base="" class="w-full flex flex-col px-3 overflow-y-auto bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
@@ -16,11 +16,15 @@
       </div>
 
       <main id="card" class="hpi-card flex-1 min-h-[250px] flex flex-col bg-white dark:bg-surface-cardDark rounded-2xl border border-slate-200 dark:border-surface-borderDark shadow-card px-3.5 pt-3 pb-2.5 transition-opacity duration-150">
-        <div class="flex items-center justify-between flex-shrink-0 pb-2 mb-1 border-b border-slate-100 dark:border-surface-borderDark">
+        <div class="flex items-center justify-between flex-shrink-0 pb-1.5 border-b border-slate-100 dark:border-surface-borderDark">
           <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0 truncate">加载中...</div>
         </div>
+        <div id="quoteBar" class="hpi-quote flex items-center flex-shrink-0 pt-1.5 pb-0.5 text-[11px] text-slate-500 dark:text-slate-400 min-h-[22px] truncate">--</div>
         <div id="bx" class="hpi-chart-box relative flex-1 min-h-[210px]">
-          <svg id="sv" role="img" aria-label="各月环比涨跌 K 线图" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full block"></svg>
+          <div id="chartScroll" class="hpi-chart-scroll absolute top-0 right-[52px] bottom-0 left-0 overflow-x-auto overflow-y-hidden select-none">
+            <svg id="sv" role="img" aria-label="各月环比涨跌 K 线图" class="block"></svg>
+          </div>
+          <svg id="svAxis" aria-hidden="true" class="absolute top-0 right-0 bottom-0 w-[52px] h-full block pointer-events-none"></svg>
           <div id="empty" hidden class="absolute top-0 right-0 bottom-0 left-0 flex items-center justify-center text-[14px] text-slate-500 dark:text-slate-400 pointer-events-none">暂无该条件下的趋势数据</div>
         </div>
       </main>
@@ -63,6 +67,6 @@
       </div>
     </div>
   </div>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=20261215-5" defer></script>
 </body>
 </html>
