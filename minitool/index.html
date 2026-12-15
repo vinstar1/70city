@@ -9,28 +9,16 @@
 <body class="bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
   <div id="hpi" class="w-full flex flex-col px-3 overflow-y-auto bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
     <div class="w-full max-w-[520px] mx-auto flex-1 min-h-[420px] flex flex-col">
-      <header class="flex items-center justify-between flex-shrink-0 mb-2.5">
-        <div class="flex items-center min-w-0">
-          <span class="inline-block w-1 h-5 rounded-full bg-brand-500 mr-2 flex-shrink-0" aria-hidden="true"></span>
-          <h1 class="text-[19px] font-bold tracking-tight leading-snug text-slate-900 dark:text-slate-50 truncate">70城住宅价格指数</h1>
-        </div>
-        <span id="period" class="text-[12px] font-semibold text-brand-700 bg-brand-50 border border-brand-100 dark:text-blue-300 dark:bg-surface-subtleDark dark:border-surface-borderDark px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ml-2">2026年1-11月</span>
-      </header>
-
       <main id="card" class="hpi-card flex-1 min-h-[250px] flex flex-col bg-white dark:bg-surface-cardDark rounded-2xl border border-slate-200 dark:border-surface-borderDark shadow-card px-3.5 pt-3 pb-2.5">
-        <div class="flex items-center justify-between flex-shrink-0 pb-2 mb-1 border-b border-slate-100 dark:border-surface-borderDark">
+        <div class="flex items-center justify-between flex-shrink-0 pb-1.5 border-b border-slate-100 dark:border-surface-borderDark">
           <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0 truncate">北京 · 新房 · 全部面积</div>
-          <div class="flex items-center flex-shrink-0 ml-2 space-x-2" aria-label="图例">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-red-50 text-red-600 dark:bg-surface-subtleDark dark:text-red-400 whitespace-nowrap">
-              <i class="inline-block w-2 h-2 rounded-full bg-red-500 dark:bg-red-400 mr-1.5"></i>上涨
-            </span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-green-50 text-green-700 dark:bg-surface-subtleDark dark:text-green-400 whitespace-nowrap">
-              <i class="inline-block w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 mr-1.5"></i>下跌
-            </span>
-          </div>
         </div>
+        <div id="quoteBar" class="hpi-quote flex items-center flex-shrink-0 pt-1.5 pb-0.5 text-[11px] text-slate-500 dark:text-slate-400 min-h-[22px] truncate">--</div>
         <div id="bx" class="hpi-chart-box relative flex-1 min-h-[210px]">
-          <svg id="sv" role="img" aria-label="各月环比涨跌 K 线图" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full block"></svg>
+          <div id="chartScroll" class="hpi-chart-scroll absolute top-0 right-[52px] bottom-0 left-0 overflow-x-auto overflow-y-hidden select-none">
+            <svg id="sv" role="img" aria-label="各月环比涨跌 K 线图" class="block"></svg>
+          </div>
+          <svg id="svAxis" aria-hidden="true" class="absolute top-0 right-0 bottom-0 w-[52px] h-full block pointer-events-none"></svg>
           <div id="chartStatus" role="status" class="absolute top-0 right-0 bottom-0 left-0 flex items-center justify-center text-[14px] text-slate-500 dark:text-slate-400 pointer-events-none">正在加载价格走势…</div>
         </div>
       </main>
@@ -57,8 +45,6 @@
           <option value="3">144㎡以上</option>
         </select>
       </section>
-
-      <footer id="ft" class="flex-shrink-0 mt-2 text-[12px] text-slate-500 dark:text-slate-400 text-center leading-tight">来源：国家统计局 · 截至2026年11月（2026-12-15发布）</footer>
     </div>
 
     <div id="cityModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" hidden class="fixed top-0 right-0 bottom-0 left-0 z-50 flex flex-col justify-end items-center">
@@ -78,7 +64,7 @@
           <button type="button" id="citySearchClear" aria-label="清空搜索" hidden class="absolute right-2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-[17px] leading-none flex items-center justify-center cursor-pointer">&times;</button>
         </div>
         <div id="pickerMeta" class="text-[13px] text-slate-500 dark:text-slate-400 flex-shrink-0 mb-2">共 70 城</div>
-        <div id="cityList" class="hpi-picker-body flex-1 min-h-0 overflow-y-auto pb-1"></div>
+        <div id="cityList" class="hpi-picker-body flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-1"></div>
       </div>
     </div>
   </div>

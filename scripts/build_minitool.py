@@ -18,6 +18,7 @@ ZIP_PATH = BASE_DIR / "dist" / "70city-hpi-minitool.zip"
 
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 OFFSET = 850  # encodes 85.0 ~ 214.5 into 2 base36 chars
+MIN_YEAR = 2020
 
 # Hand-verified pinyin and initials for all 70 NBS cities (accurate for polyphones like 重庆/长沙/长春/厦门/蚌埠)
 CITY_PINYIN: dict[str, tuple[str, str]] = {
@@ -115,12 +116,16 @@ def build() -> None:
     conn = sqlite3.connect(f"{DB_PATH.resolve().as_uri()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
-        latest = conn.execute(
-            "SELECT year, month, publish_date FROM release ORDER BY year DESC, month DESC LIMIT 1"
-        ).fetchone()
-        year = int(latest["year"])
-        max_month = int(latest["month"])
+        releases = conn.execute(
+            "SELECT release_id, year, month, publish_date FROM release WHERE year >= ? ORDER BY year ASC, month ASC",
+            (MIN_YEAR,),
+        ).fetchall()
+        latest = releases[-1]
+        latest_year = int(latest["year"])
+        latest_month = int(latest["month"])
         publish_date = str(latest["publish_date"])
+        periods = [f"{int(r['year']) % 100:02d}{int(r['month']):02d}" for r in releases]
+        release_idx_map = {int(r["release_id"]): i for i, r in enumerate(releases)}
 
         city_rows = conn.execute(
             """
@@ -163,29 +168,29 @@ def build() -> None:
 
         dwelling_idx_map = {d["code"]: i for i, d in enumerate(dwellings)}
         area_idx_map = {a["code"]: i for i, a in enumerate(areas)}
-        metric_idx_map = {"mom": 0, "yoy": 1, "ytd": 2}
 
-        total_slots = len(city_rows) * 2 * 4 * 3 * max_month
+        num_periods = len(periods)
+        total_slots = len(city_rows) * 2 * 4 * num_periods
         slots: list[float | None] = [None] * total_slots
 
         rows = conn.execute(
             """
-            SELECT r.month, p.city_id, p.dwelling_code, p.area_code, p.metric_code, p.value
+            SELECT p.release_id, p.city_id, p.dwelling_code, p.area_code, p.value
             FROM price_index p
-            JOIN release r ON r.release_id = p.release_id
-            WHERE r.year = ? AND p.metric_code IN ('mom', 'yoy', 'ytd')
-            """,
-            (year,),
+            WHERE p.metric_code = 'mom'
+            """
         ).fetchall()
 
         filled = 0
         for row in rows:
+            rid = int(row["release_id"])
+            if rid not in release_idx_map:
+                continue
             ci = city_index[int(row["city_id"])]
             di = dwelling_idx_map[row["dwelling_code"]]
             ai = area_idx_map[row["area_code"]]
-            mi = metric_idx_map[row["metric_code"]]
-            month_i = int(row["month"]) - 1
-            pos = (((ci * 2 + di) * 4 + ai) * 3 + mi) * max_month + month_i
+            pi = release_idx_map[rid]
+            pos = ((ci * 2 + di) * 4 + ai) * num_periods + pi
             slots[pos] = float(row["value"])
             filled += 1
 
@@ -201,10 +206,11 @@ def build() -> None:
                 assert abs(decoded - orig) < 1e-9, f"Mismatch at {idx}: {orig} != {decoded}"
 
         payload = {
-            "year": year,
-            "months": max_month,
+            "year": latest_year,
+            "month": latest_month,
             "publishDate": publish_date,
             "offset": OFFSET,
+            "periods": periods,
             "dwellings": dwellings,
             "areas": areas,
             "cities": cities_meta,

@@ -10,16 +10,17 @@
   }
 
   var els = {
-    period: $("period"),
     cityBtn: $("cityBtn"),
     cityLabel: $("cityLabel"),
     sT: $("sT"),
     sS: $("sS"),
     tt: $("tt"),
+    quoteBar: $("quoteBar"),
     bx: $("bx"),
+    svAxis: $("svAxis"),
+    chartScroll: $("chartScroll"),
     sv: $("sv"),
     chartStatus: $("chartStatus"),
-    ft: $("ft"),
     cityModal: $("cityModal"),
     pickerBackdrop: $("pickerBackdrop"),
     pickerClose: $("pickerClose"),
@@ -31,7 +32,8 @@
 
   var ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
   var OFFSET = DATA.offset;
-  var MONTHS = DATA.months;
+  var PERIODS = DATA.periods || [];
+  var NUM_PERIODS = PERIODS.length;
   var CITIES = DATA.cities;
   var DWELLINGS = DATA.dwellings;
   var AREAS = DATA.areas;
@@ -44,9 +46,13 @@
   };
 
   var drawTimer = 0;
+  var zoomSlotW = null;
+  var chartLayout = null;
+  var lockedIdx = null;
+  var lastTouchAt = 0;
 
-  function decodeVal(cityIdx, dwellingIdx, areaIdx, metricIdx, monthIdx) {
-    var slot = ((((cityIdx * 2 + dwellingIdx) * 4 + areaIdx) * 3 + metricIdx) * MONTHS + monthIdx) * 2;
+  function decodeVal(cityIdx, dwellingIdx, areaIdx, periodIdx) {
+    var slot = (((cityIdx * 2 + dwellingIdx) * 4 + areaIdx) * NUM_PERIODS + periodIdx) * 2;
     var c1 = PACKED.charAt(slot);
     var c2 = PACKED.charAt(slot + 1);
     if (!c1 || !c2 || c1 === "_" || c2 === "_") return null;
@@ -55,13 +61,14 @@
     return (code + OFFSET) / 10;
   }
 
-  function buildSeries(cityIdx, dwellingIdx, areaIdx) {
-    var mom = [];
-    var m;
-    for (m = 0; m < 12; m += 1) {
-      mom.push(m < MONTHS ? decodeVal(cityIdx, dwellingIdx, areaIdx, 0, m) : null);
+  function buildPoints(cityIdx, dwellingIdx, areaIdx) {
+    var points = [];
+    for (var i = 0; i < NUM_PERIODS; i += 1) {
+      var v = decodeVal(cityIdx, dwellingIdx, areaIdx, i);
+      if (v === null || v === undefined) continue;
+      points.push({ label: PERIODS[i], mom: v });
     }
-    return { mom: mom };
+    return points;
   }
 
   function escapeHtml(text) {
@@ -129,7 +136,7 @@
       if (topInset > 0) {
         R.style.setProperty("--content-top", Math.ceil(topInset) + "px");
       }
-      scheduleDraw();
+      scheduleDraw(false);
     } catch (err) {
       // Ignore on unsupported clients; CSS safe-area fallback remains active
     }
@@ -150,56 +157,208 @@
     return delta;
   }
 
-  function formatMomPct(delta) {
-    if (delta === null) return "--";
-    var sign = delta > 0 ? "+" : "";
-    return sign + delta.toFixed(1) + "%";
-  }
-
   function formatAxisPct(v) {
     if (Math.abs(v) < 0.0005) return "0.0%";
     return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
   }
 
-  function niceStep(range) {
-    var w = range / 4;
-    var p = Math.pow(10, Math.floor(Math.log(w) / Math.LN10));
-    var n = w / p;
-    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  function formatAxisCompact(v) {
+    if (Math.abs(v) < 0.0005) return "0%";
+    var sign = v > 0 ? "+" : "";
+    var num = Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : v.toFixed(1);
+    return sign + num + "%";
   }
 
-  function drawChart() {
-    els.chartStatus.hidden = true;
-    var mom = buildSeries(state.cityIdx, state.dwellingIdx, state.areaIdx).mom;
-    var hasAny = false;
-    var i;
-    for (i = 0; i < 12; i += 1) {
-      if (mom[i] !== null && mom[i] !== undefined) { hasAny = true; break; }
-    }
-    els.sv.style.display = hasAny ? "block" : "none";
-    if (!hasAny) { els.sv.innerHTML = ""; return; }
-    var W = els.bx.clientWidth;
-    var H = els.bx.clientHeight;
-    if (!W || !H) return;
-    els.sv.setAttribute("viewBox", "0 0 " + W + " " + H);
-
-    // 用环比指数链式还原年内价格指数，得到每月 K 线的开盘/收盘
-    var candles = [];
+  function buildBaseLevels(points) {
+    var levels = [];
     var level = 100;
-    for (var i = 0; i < 12; i += 1) {
-      var v = mom[i];
-      if (v === null || v === undefined) continue;
+    for (var i = 0; i < points.length; i += 1) {
+      var pt = points[i];
       var openLevel = level;
-      var closeLevel = level * v / 100;
-      candles.push({
-        month: i + 1,
-        openPct: openLevel - 100,
-        closePct: closeLevel - 100,
-        delta: momDelta(v)
+      var closeLevel = level * pt.mom / 100;
+      levels.push({
+        label: pt.label,
+        openLevel: openLevel,
+        closeLevel: closeLevel,
+        delta: momDelta(pt.mom)
       });
       level = closeLevel;
     }
-    if (!candles.length) { els.sv.innerHTML = ""; return; }
+    return levels;
+  }
+
+  function buildRelativeCandles(levels, baseIdx) {
+    var baseLevel = levels[baseIdx].openLevel;
+    var candles = [];
+    for (var i = 0; i < levels.length; i += 1) {
+      var item = levels[i];
+      candles.push({
+        label: item.label,
+        openPct: (item.openLevel / baseLevel - 1) * 100,
+        closePct: (item.closeLevel / baseLevel - 1) * 100,
+        delta: item.delta
+      });
+    }
+    return candles;
+  }
+
+  function computeYAxisRange(candles, startIdx, endIdx) {
+    var minPct = 0;
+    var maxPct = 0;
+    var maxAbs = 0;
+    for (var i = startIdx; i <= endIdx; i += 1) {
+      var o = candles[i].openPct;
+      var c = candles[i].closePct;
+      if (o < minPct) minPct = o;
+      if (c < minPct) minPct = c;
+      if (o > maxPct) maxPct = o;
+      if (c > maxPct) maxPct = c;
+      var absVal = Math.max(Math.abs(o), Math.abs(c));
+      if (absVal > maxAbs) maxAbs = absVal;
+    }
+    if (maxAbs <= 15) {
+      var bound = maxAbs <= 5 ? 5 : (maxAbs <= 10 ? 10 : 15);
+      return { lo: -bound, hi: bound, sp: bound <= 5 ? 2.5 : 5 };
+    }
+    var rawSpan = Math.max(15, maxPct - minPct);
+    var steps = [5, 10, 20, 25, 50, 100];
+    var sp = 100;
+    for (var si = 0; si < steps.length; si += 1) {
+      if (rawSpan / steps[si] <= 6) {
+        sp = steps[si];
+        break;
+      }
+    }
+    var lo = Math.floor(minPct / sp) * sp;
+    var hi = Math.ceil(maxPct / sp) * sp;
+    if (lo === hi) hi = lo + sp;
+    return { lo: lo, hi: hi, sp: sp };
+  }
+
+  function scrollToLatest() {
+    if (!els.chartScroll) return;
+    els.chartScroll.scrollLeft = Math.max(0, els.chartScroll.scrollWidth - els.chartScroll.clientWidth);
+  }
+
+  function clamp(val, minVal, maxVal) {
+    return Math.max(minVal, Math.min(maxVal, val));
+  }
+
+  function getSlotMetrics(viewW, n) {
+    var padX = 10;
+    var count = Math.max(1, n);
+    var fitSlotW = Math.max(2, (viewW - padX * 2) / count);
+    var minSlotW = Math.min(4, fitSlotW);
+    var defaultSlotW = Math.max(22, Math.min(36, Math.floor((viewW - padX * 2) / 11)));
+    var maxSlotW = 54;
+    var rawSlotW = zoomSlotW === null ? defaultSlotW : zoomSlotW;
+    return {
+      padX: padX,
+      fitSlotW: fitSlotW,
+      minSlotW: minSlotW,
+      defaultSlotW: defaultSlotW,
+      maxSlotW: maxSlotW,
+      slotW: clamp(rawSlotW, minSlotW, maxSlotW)
+    };
+  }
+
+  function getVisibleWindow(scrollLeft, viewW, padX, slotW, n) {
+    var baseIdx = clamp(Math.ceil((scrollLeft - padX) / slotW - 0.5), 0, n - 1);
+    var endIdx = clamp(Math.floor((scrollLeft + viewW - padX) / slotW - 0.5), baseIdx, n - 1);
+    var drawStart = clamp(Math.floor((scrollLeft - padX) / slotW), 0, n - 1);
+    var drawEnd = clamp(Math.ceil((scrollLeft + viewW - padX) / slotW) - 1, baseIdx, n - 1);
+    return { baseIdx: baseIdx, endIdx: endIdx, drawStart: drawStart, drawEnd: drawEnd };
+  }
+
+  function formatDeltaHtml(val, prefix) {
+    var delta = Number((val || 0).toFixed(1));
+    if (Math.abs(delta) < 0.05) delta = 0;
+    var cls = delta > 0
+      ? "text-red-600 dark:text-red-400"
+      : (delta < 0 ? "text-green-600 dark:text-green-400" : "text-slate-600 dark:text-slate-300");
+    return '<span>' + prefix + ' <strong class="font-bold ' + cls + '">' + formatAxisPct(delta) + "</strong></span>";
+  }
+
+  function updateQuoteBar(candle, baseLabel) {
+    if (!els.quoteBar) return;
+    if (!candle) {
+      els.quoteBar.textContent = "--";
+      return;
+    }
+    els.quoteBar.innerHTML =
+      '<span class="font-bold text-slate-800 dark:text-slate-100 mr-2.5">' + escapeHtml(candle.label) + "</span>" +
+      formatDeltaHtml(candle.delta, "环比") +
+      '<span class="ml-2.5">' + formatDeltaHtml(candle.closePct, "较" + escapeHtml(baseLabel) + "初") + "</span>";
+  }
+
+  function updateCrosshair(idx) {
+    if (!chartLayout || !chartLayout.candles.length) return;
+    var candles = chartLayout.candles;
+    var layer = els.sv.querySelector("#crosshairLayer");
+    var axisCursor = els.svAxis.querySelector("#axisCursorLayer");
+    if (idx === null || idx === undefined || idx < 0 || idx >= candles.length) {
+      if (layer) layer.style.display = "none";
+      if (axisCursor) axisCursor.style.display = "none";
+      updateQuoteBar(candles[chartLayout.endIdx], candles[chartLayout.baseIdx].label);
+      return;
+    }
+
+    var c = candles[idx];
+    var cx = chartLayout.padX + chartLayout.slotW * (idx + 0.5);
+    var cy = chartLayout.pt + chartLayout.ih * (1 - (c.closePct - chartLayout.lo) / (chartLayout.hi - chartLayout.lo));
+    var dotColor = c.delta > 0 ? chartLayout.upColor : (c.delta < 0 ? chartLayout.downColor : chartLayout.subColor);
+    var tagW = 36;
+    var tagX = clamp(cx - tagW / 2, 2, chartLayout.chartW - tagW - 2);
+    var tagY = chartLayout.H - chartLayout.pb + 2;
+
+    if (layer) {
+      layer.style.display = "block";
+      layer.innerHTML =
+        '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + chartLayout.pt + '" y2="' + (chartLayout.H - chartLayout.pb) + '" stroke="' + chartLayout.subColor + '" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.75"/>' +
+        '<line x1="0" x2="' + chartLayout.chartW + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="' + chartLayout.subColor + '" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.75"/>' +
+        '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + dotColor + '" stroke="' + chartLayout.cardColor + '" stroke-width="1.5"/>' +
+        '<rect x="' + tagX.toFixed(1) + '" y="' + tagY + '" width="' + tagW + '" height="16" rx="2" fill="' + chartLayout.subColor + '"/>' +
+        '<text x="' + (tagX + tagW / 2).toFixed(1) + '" y="' + (tagY + 11.5) + '" font-size="10" font-weight="700" text-anchor="middle" fill="' + chartLayout.cardColor + '">' + c.label + "</text>";
+    }
+    if (axisCursor) {
+      var pillY = clamp(cy - 8, chartLayout.pt - 6, chartLayout.H - chartLayout.pb - 10);
+      axisCursor.style.display = "block";
+      axisCursor.innerHTML =
+        '<rect x="3" y="' + pillY.toFixed(1) + '" width="46" height="16" rx="2" fill="' + chartLayout.subColor + '"/>' +
+        '<text x="26" y="' + (pillY + 11.2).toFixed(1) + '" font-size="9.5" font-weight="700" text-anchor="middle" fill="' + chartLayout.cardColor + '">' + formatAxisPct(c.closePct) + "</text>";
+    }
+    updateQuoteBar(c, candles[chartLayout.baseIdx].label);
+  }
+
+  function clearChart(statusText) {
+    chartLayout = null;
+    lockedIdx = null;
+    els.svAxis.style.display = "none";
+    els.chartScroll.style.display = "none";
+    els.svAxis.innerHTML = "";
+    els.sv.innerHTML = "";
+    els.chartStatus.textContent = statusText || "暂无该条件下的趋势数据";
+    els.chartStatus.hidden = false;
+    updateQuoteBar(null, "");
+  }
+
+  function drawChart(resetScroll) {
+    var points = buildPoints(state.cityIdx, state.dwellingIdx, state.areaIdx);
+    if (!points.length) {
+      clearChart("暂无该条件下的趋势数据");
+      return;
+    }
+
+    var levels = buildBaseLevels(points);
+    els.chartStatus.hidden = true;
+    els.svAxis.style.display = "block";
+    els.chartScroll.style.display = "block";
+
+    var boxW = els.bx.clientWidth;
+    var H = els.bx.clientHeight;
+    var axisW = els.svAxis.clientWidth || 52;
+    var viewW = els.chartScroll.clientWidth || Math.max(0, boxW - axisW);
+    if (!boxW || !H || viewW <= 30) return;
 
     var cs = getComputedStyle(R);
     var col = function (name) { return cs.getPropertyValue(name).trim(); };
@@ -209,116 +368,351 @@
     var lineColor = col("--line");
     var cardColor = col("--card");
 
-    var vals = [0];
-    candles.forEach(function (c) { vals.push(c.openPct, c.closePct); });
-    var lo = Math.min.apply(null, vals);
-    var hi = Math.max.apply(null, vals);
-    if (hi - lo < 0.4) {
-      var mid = (hi + lo) / 2;
-      lo = mid - 0.2;
-      hi = mid + 0.2;
-    }
-    var sp = niceStep(hi - lo);
-    var origLo = lo;
-    var origHi = hi;
-    lo = Math.floor(lo / sp) * sp;
-    hi = Math.ceil(hi / sp) * sp;
-    if (origLo - lo < sp * 0.2) lo -= sp;
-    if (hi - origHi < sp * 0.2) hi += sp;
+    var n = levels.length;
+    var metrics = getSlotMetrics(viewW, n);
+    var padX = metrics.padX;
+    var slotW = metrics.slotW;
+    var chartW = Math.max(viewW, n * slotW + padX * 2);
 
-    var pl = 48;
-    var pr = 12;
-    var pt = 30;
-    var pb = 26;
-    var iw = W - pl - pr;
+    var targetScrollLeft = resetScroll ? Math.max(0, chartW - viewW) : els.chartScroll.scrollLeft;
+    var win = getVisibleWindow(targetScrollLeft, viewW, padX, slotW, n);
+    var candles = buildRelativeCandles(levels, win.baseIdx);
+    var yRange = computeYAxisRange(candles, win.drawStart, win.drawEnd);
+    var lo = yRange.lo;
+    var hi = yRange.hi;
+    var sp = yRange.sp;
+
+    var pt = 22;
+    var pb = 24;
     var ih = H - pt - pb;
-    if (iw <= 30 || ih <= 30) return;
+    if (ih <= 30) return;
+
+    els.svAxis.setAttribute("viewBox", "0 0 " + axisW + " " + H);
+    els.sv.setAttribute("viewBox", "0 0 " + chartW + " " + H);
+    els.sv.style.width = chartW + "px";
+    els.sv.style.height = H + "px";
 
     function Y(v) {
       return pt + ih * (1 - (v - lo) / (hi - lo));
     }
 
+    var axisSvg = '<line x1="0.5" x2="0.5" y1="' + pt + '" y2="' + (H - pb) + '" stroke="' + lineColor + '"/>';
     var svg = "";
     for (var gv = lo; gv <= hi + 1e-9; gv += sp) {
       var gy = Y(gv);
       var isZero = Math.abs(gv) < 1e-9;
+      axisSvg +=
+        '<line x1="0" x2="4" y1="' + gy + '" y2="' + gy + '" stroke="' + (isZero ? subColor : lineColor) + '"/>' +
+        '<text x="7" y="' + (gy + 3.5) + '" font-size="10.5" font-weight="' + (isZero ? "700" : "400") + '" text-anchor="start" fill="' + subColor + '">' + formatAxisCompact(gv) + "</text>";
       svg +=
-        '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + gy + '" y2="' + gy + '" stroke="' + (isZero ? subColor : lineColor) + '"' +
-        (isZero ? ' stroke-dasharray="4 3" stroke-opacity="0.7"' : "") + "/>" +
-        '<text x="4" y="' + (gy + 4) + '" font-size="11" font-weight="' + (isZero ? "700" : "400") + '" text-anchor="start" fill="' + subColor + '">' + formatAxisPct(gv) + "</text>";
+        '<line x1="0" x2="' + chartW + '" y1="' + gy + '" y2="' + gy + '" stroke="' + (isZero ? subColor : lineColor) + '"' +
+        (isZero ? ' stroke-dasharray="4 3" stroke-opacity="0.7"' : ' stroke-opacity="0.75"') + "/>";
     }
 
-    var n = candles.length;
-    var slotW = iw / n;
-    var bodyW = Math.max(8, Math.min(22, slotW * 0.46));
-    var compactMonth = slotW < 27;
-    var placedLabels = [];
-    function labelCollides(box) {
-      for (var p = 0; p < placedLabels.length; p += 1) {
-        var o = placedLabels[p];
-        if (!(box.x2 < o.x1 || box.x1 > o.x2 || box.y2 < o.y1 || box.y1 > o.y2)) {
-          return true;
-        }
-      }
-      return false;
-    }
+    svg += '<line x1="0" x2="' + chartW + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '" stroke="' + lineColor + '"/>';
+
+    var xStep = Math.max(1, Math.ceil(58 / slotW));
     candles.forEach(function (c, idx) {
-      var cx = pl + slotW * (idx + 0.5);
+      if ((n - 1 - idx) % xStep !== 0) return;
+      var gx = padX + slotW * (idx + 0.5);
+      svg +=
+        '<line x1="' + gx.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y1="' + pt + '" y2="' + (H - pb) + '" stroke="' + lineColor + '" stroke-opacity="0.55"/>' +
+        '<line x1="' + gx.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y1="' + (H - pb) + '" y2="' + (H - pb + 4) + '" stroke="' + subColor + '" stroke-opacity="0.6"/>' +
+        '<text x="' + gx.toFixed(1) + '" y="' + (H - 7) + '" font-size="10" text-anchor="middle" fill="' + subColor + '">' + c.label + "</text>";
+    });
+
+    var bodyW = Math.max(1.4, Math.min(24, slotW * 0.6));
+    var thinCandle = bodyW < 4.5;
+    var strokeW = thinCandle ? 0.6 : (bodyW <= 8 ? 1.1 : 1.4);
+    var radius = bodyW <= 8 ? 0 : 0.8;
+
+    var peakIdx = win.baseIdx;
+    var troughIdx = win.baseIdx;
+    var peakVal = -Infinity;
+    var troughVal = Infinity;
+
+    candles.forEach(function (c, idx) {
+      if (idx >= win.baseIdx && idx <= win.endIdx) {
+        var highPct = Math.max(c.openPct, c.closePct);
+        var lowPct = Math.min(c.openPct, c.closePct);
+        if (highPct > peakVal) { peakVal = highPct; peakIdx = idx; }
+        if (lowPct < troughVal) { troughVal = lowPct; troughIdx = idx; }
+      }
+
+      var cx = padX + slotW * (idx + 0.5);
       var yo = Y(c.openPct);
       var yc = Y(c.closePct);
       var top = Math.min(yo, yc);
       var bottom = Math.max(yo, yc);
-      var h = Math.max(2, bottom - top);
+      var h = Math.max(1.5, bottom - top);
       var isUp = c.delta > 0;
       var isDown = c.delta < 0;
-      var color = isUp ? upColor : (isDown ? downColor : subColor);
       if (isUp) {
-        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + cardColor + '" stroke="' + upColor + '" stroke-width="1.6"/>';
+        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + radius + '" fill="' + (thinCandle ? upColor : cardColor) + '" stroke="' + upColor + '" stroke-width="' + strokeW + '"/>';
       } else if (isDown) {
-        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + downColor + '" stroke="' + downColor + '" stroke-width="1.2"/>';
+        svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + radius + '" fill="' + downColor + '" stroke="' + downColor + '" stroke-width="' + Math.min(strokeW, 1.2) + '"/>';
       } else {
         var ym = Y(c.closePct);
-        svg += '<line x1="' + (cx - bodyW / 2).toFixed(1) + '" x2="' + (cx + bodyW / 2).toFixed(1) + '" y1="' + ym.toFixed(1) + '" y2="' + ym.toFixed(1) + '" stroke="' + subColor + '" stroke-width="2" stroke-linecap="round"/>';
+        svg += '<line x1="' + (cx - bodyW / 2).toFixed(1) + '" x2="' + (cx + bodyW / 2).toFixed(1) + '" y1="' + ym.toFixed(1) + '" y2="' + ym.toFixed(1) + '" stroke="' + subColor + '" stroke-width="1.6"/>';
       }
-      var pctText = formatMomPct(c.delta);
-      var fontSize = compactMonth ? 9 : 10;
-      var textW = pctText.length * fontSize * 0.62;
-      var candidates = [
-        top - 6,
-        bottom + fontSize + 3,
-        top - 6 - (fontSize + 3),
-        bottom + fontSize * 2 + 6
-      ];
-      var labelY = candidates[0];
-      for (var ci = 0; ci < candidates.length; ci += 1) {
-        var ly = candidates[ci];
-        var box = { x1: cx - textW / 2 - 1, x2: cx + textW / 2 + 1, y1: ly - fontSize, y2: ly + 2 };
-        if (box.y1 < 8 || box.y2 > H - pb - 2) continue;
-        if (!labelCollides(box)) {
-          labelY = ly;
-          placedLabels.push(box);
-          break;
-        }
-        if (ci === candidates.length - 1) {
-          labelY = ly;
-          placedLabels.push(box);
-        }
-      }
-      svg +=
-        '<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" font-size="' + fontSize + '" font-weight="700" text-anchor="middle" fill="' + color + '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' + pctText + "</text>";
-      var mLabel = compactMonth ? String(c.month) : c.month + "月";
-      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 7) + '" font-size="' + (compactMonth ? 10 : 11) + '" text-anchor="middle" fill="' + subColor + '">' + mLabel + "</text>";
     });
 
+    if (win.endIdx === n - 1) {
+      var lastCandle = candles[n - 1];
+      var lastCy = Y(lastCandle.closePct);
+      var lastColor = lastCandle.delta > 0 ? upColor : (lastCandle.delta < 0 ? downColor : subColor);
+      svg += '<line x1="' + (padX + slotW * (n - 0.5)).toFixed(1) + '" x2="' + chartW + '" y1="' + lastCy.toFixed(1) + '" y2="' + lastCy.toFixed(1) + '" stroke="' + lastColor + '" stroke-width="1" stroke-dasharray="2 2" stroke-opacity="0.75"/>';
+      var lastPillY = clamp(lastCy - 8, pt - 6, H - pb - 10);
+      axisSvg +=
+        '<rect x="3" y="' + lastPillY.toFixed(1) + '" width="46" height="16" rx="2" fill="' + lastColor + '"/>' +
+        '<text x="26" y="' + (lastPillY + 11.2).toFixed(1) + '" font-size="9.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">' + formatAxisPct(lastCandle.closePct) + "</text>";
+    }
+
+    if (win.endIdx > win.baseIdx) {
+      function renderExtremum(idx, val, isPeak) {
+        var ecx = padX + slotW * (idx + 0.5);
+        var ey = Y(val);
+        var anchor = ecx < targetScrollLeft + 44 ? "start" : (ecx > targetScrollLeft + viewW - 44 ? "end" : "middle");
+        var ex = anchor === "start" ? Math.max(4, ecx - 2) : (anchor === "end" ? Math.min(chartW - 4, ecx + 2) : ecx);
+        var ly = isPeak ? Math.max(12, ey - 5) : Math.min(H - pb - 4, ey + 11);
+        var colExt = val > 0 ? upColor : (val < 0 ? downColor : subColor);
+        var prefix = isPeak ? "↓" : "↑";
+        svg +=
+          '<text x="' + ex.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="10" font-weight="700" text-anchor="' + anchor + '" fill="' + colExt + '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' +
+          prefix + formatAxisPct(val) + "</text>";
+      }
+      renderExtremum(peakIdx, peakVal, true);
+      if (troughIdx !== peakIdx) {
+        renderExtremum(troughIdx, troughVal, false);
+      }
+    }
+
+    svg += '<g id="crosshairLayer" style="display:none; pointer-events:none"></g>';
+    axisSvg += '<g id="axisCursorLayer" style="display:none; pointer-events:none"></g>';
+
+    els.svAxis.innerHTML = axisSvg;
     els.sv.innerHTML = svg;
+
+    chartLayout = {
+      candles: candles,
+      baseIdx: win.baseIdx,
+      endIdx: win.endIdx,
+      viewW: viewW,
+      H: H,
+      pt: pt,
+      pb: pb,
+      ih: ih,
+      padX: padX,
+      slotW: slotW,
+      chartW: chartW,
+      lo: lo,
+      hi: hi,
+      subColor: subColor,
+      cardColor: cardColor,
+      upColor: upColor,
+      downColor: downColor
+    };
+
+    if (resetScroll) {
+      lockedIdx = null;
+      els.chartScroll.scrollLeft = targetScrollLeft;
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () {
+          scrollToLatest();
+          syncScrollViewport();
+        });
+      }
+    }
+    updateCrosshair(lockedIdx !== null && lockedIdx < n ? lockedIdx : null);
   }
 
-  function scheduleDraw() {
+  function syncScrollViewport() {
+    if (!chartLayout) return;
+    var el = els.chartScroll;
+    var viewW = el.clientWidth || chartLayout.viewW;
+    var win = getVisibleWindow(el.scrollLeft, viewW, chartLayout.padX, chartLayout.slotW, chartLayout.candles.length);
+    if (win.baseIdx !== chartLayout.baseIdx || win.endIdx !== chartLayout.endIdx) {
+      drawChart(false);
+    }
+  }
+
+  function scheduleDraw(resetScroll) {
     if (drawTimer) window.clearTimeout(drawTimer);
     drawTimer = window.setTimeout(function () {
       drawTimer = 0;
-      drawChart();
+      drawChart(Boolean(resetScroll));
     }, 16);
+  }
+
+  function applyZoom(nextSlotW, anchorViewportX) {
+    if (!chartLayout) return;
+    var el = els.chartScroll;
+    var n = chartLayout.candles.length;
+    var viewW = el.clientWidth || chartLayout.viewW;
+    var metrics = getSlotMetrics(viewW, n);
+    var targetSlotW = clamp(nextSlotW, metrics.minSlotW, metrics.maxSlotW);
+    if (Math.abs(targetSlotW - chartLayout.slotW) < 0.05) return;
+
+    var oldSlotW = chartLayout.slotW;
+    var padX = chartLayout.padX;
+    var oldScrollLeft = el.scrollLeft;
+    var wasAtEnd = oldScrollLeft + viewW >= chartLayout.chartW - 10;
+
+    var anchorX = anchorViewportX;
+    if (anchorX === undefined || anchorX === null) {
+      anchorX = wasAtEnd
+        ? clamp(padX + (n - 0.5) * oldSlotW - oldScrollLeft, 0, viewW)
+        : viewW / 2;
+    }
+    var anchorIdx = (oldScrollLeft + anchorX - padX) / oldSlotW;
+
+    zoomSlotW = targetSlotW;
+    drawChart(false);
+
+    if (!chartLayout) return;
+    var maxScroll = Math.max(0, chartLayout.chartW - viewW);
+    if (wasAtEnd && (anchorViewportX === undefined || anchorViewportX === null)) {
+      el.scrollLeft = maxScroll;
+    } else {
+      var newContentX = chartLayout.padX + anchorIdx * chartLayout.slotW;
+      el.scrollLeft = clamp(newContentX - anchorX, 0, maxScroll);
+    }
+    syncScrollViewport();
+  }
+
+  function idxFromClientX(clientX) {
+    if (!chartLayout || !els.chartScroll) return null;
+    var rect = els.chartScroll.getBoundingClientRect();
+    var contentX = clientX - rect.left + els.chartScroll.scrollLeft;
+    var raw = Math.floor((contentX - chartLayout.padX) / chartLayout.slotW);
+    if (raw < 0 || raw >= chartLayout.candles.length) return null;
+    return raw;
+  }
+
+  function bindChartInteractions() {
+    var el = els.chartScroll;
+    if (!el) return;
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startScrollLeft = 0;
+    var pinchStartDist = 0;
+    var pinchStartSlotW = 0;
+    var scrollRaf = 0;
+
+    el.addEventListener("scroll", function () {
+      if (scrollRaf) return;
+      var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+      scrollRaf = raf(function () {
+        scrollRaf = 0;
+        syncScrollViewport();
+      });
+    });
+
+    el.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startScrollLeft = el.scrollLeft;
+      el.classList.add("is-dragging");
+      e.preventDefault();
+    });
+
+    window.addEventListener("mousemove", function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) {
+        moved = true;
+        if (lockedIdx !== null) {
+          lockedIdx = null;
+        }
+        updateCrosshair(null);
+      }
+      el.scrollLeft = startScrollLeft - dx;
+    });
+
+    function stopDrag() {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("is-dragging");
+    }
+
+    window.addEventListener("mouseup", stopDrag);
+    window.addEventListener("blur", stopDrag);
+
+    el.addEventListener("mousemove", function (e) {
+      if (dragging || Date.now() - lastTouchAt < 600 || lockedIdx !== null) return;
+      updateCrosshair(idxFromClientX(e.clientX));
+    });
+
+    el.addEventListener("mouseleave", function () {
+      if (lockedIdx === null) {
+        updateCrosshair(null);
+      }
+    });
+
+    el.addEventListener("click", function (e) {
+      if (moved) { moved = false; return; }
+      var idx = idxFromClientX(e.clientX);
+      if (idx === null || lockedIdx === idx) {
+        lockedIdx = null;
+        updateCrosshair(null);
+      } else {
+        lockedIdx = idx;
+        updateCrosshair(idx);
+      }
+    });
+
+    el.addEventListener("dblclick", function () {
+      zoomSlotW = null;
+      drawChart(true);
+    });
+
+    el.addEventListener("wheel", function (e) {
+      if (!chartLayout) return;
+      if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();
+        var rect = el.getBoundingClientRect();
+        var anchorX = clamp(e.clientX - rect.left, 0, rect.width);
+        var speed = e.ctrlKey ? 0.01 : 0.0028;
+        var factor = Math.exp(-e.deltaY * speed);
+        applyZoom(chartLayout.slotW * factor, anchorX);
+      }
+    }, { passive: false });
+
+    function touchDistance(t1, t2) {
+      var dx = t2.clientX - t1.clientX;
+      var dy = t2.clientY - t1.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    el.addEventListener("touchstart", function (e) {
+      lastTouchAt = Date.now();
+      if (e.touches.length === 2 && chartLayout) {
+        e.preventDefault();
+        pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
+        pinchStartSlotW = chartLayout.slotW;
+      }
+    }, { passive: false });
+
+    el.addEventListener("touchmove", function (e) {
+      lastTouchAt = Date.now();
+      if (e.touches.length === 2 && pinchStartDist > 0 && chartLayout) {
+        e.preventDefault();
+        var dist = touchDistance(e.touches[0], e.touches[1]);
+        var rect = el.getBoundingClientRect();
+        var centerX = clamp((e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left, 0, rect.width);
+        applyZoom(pinchStartSlotW * (dist / pinchStartDist), centerX);
+      }
+    }, { passive: false });
+
+    el.addEventListener("touchend", function (e) {
+      lastTouchAt = Date.now();
+      if (e.touches.length < 2) {
+        pinchStartDist = 0;
+      }
+    });
   }
 
   function renderCityList(keyword) {
@@ -351,7 +745,7 @@
     var activeCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-brand-500 bg-brand-500 text-white text-[15px] font-bold text-center truncate cursor-pointer shadow-control";
     var normalCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-[15px] font-medium text-center truncate cursor-pointer active:opacity-75";
 
-    var html = '<div class="flex flex-wrap -m-1">';
+    var html = '<div class="flex flex-wrap">';
     for (i = 0; i < matched.length; i += 1) {
       var item = matched[i];
       var cls = item.idx === state.cityIdx ? activeCls : normalCls;
@@ -381,10 +775,9 @@
 
   function render() {
     updateHeader();
-    drawChart();
+    drawChart(true);
   }
 
-  // Event bindings
   els.cityBtn.addEventListener("click", openCityModal);
   els.pickerClose.addEventListener("click", closeCityModal);
   els.pickerBackdrop.addEventListener("click", closeCityModal);
@@ -427,7 +820,7 @@
   });
 
   if (typeof window.ResizeObserver === "function") {
-    new window.ResizeObserver(scheduleDraw).observe(els.bx);
+    new window.ResizeObserver(function () { scheduleDraw(false); }).observe(els.bx);
   }
 
   function handleViewportResize() {
@@ -435,7 +828,7 @@
     if (h > 0 && els.cityModal.hidden) {
       R.style.setProperty("--app-height", Math.floor(h) + "px");
     }
-    scheduleDraw();
+    scheduleDraw(false);
   }
 
   window.addEventListener("resize", handleViewportResize);
@@ -446,16 +839,13 @@
   if (typeof window.matchMedia === "function") {
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     if (mq.addEventListener) {
-      mq.addEventListener("change", scheduleDraw);
+      mq.addEventListener("change", function () { scheduleDraw(false); });
     } else if (mq.addListener) {
-      mq.addListener(scheduleDraw);
+      mq.addListener(function () { scheduleDraw(false); });
     }
   }
 
-  // Initialize metadata labels and render first frame
-  els.period.textContent = DATA.year + "年1-" + DATA.months + "月";
-  els.ft.textContent = "来源：国家统计局 · 截至" + DATA.year + "年" + DATA.months + "月（" + DATA.publishDate + "发布）";
-
+  bindChartInteractions();
   applyContainerWindowLayout();
   render();
 })();

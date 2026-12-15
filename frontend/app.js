@@ -125,13 +125,15 @@
     };
   }
 
+  var MIN_CHART_YEAR = 2020;
+
   function getTargetYears() {
     var years = (meta && Array.isArray(meta.years) && meta.years.length)
       ? meta.years.slice()
       : [(meta && meta.dataset && meta.dataset.latest_year) || ""];
     return years
       .map(function (y) { return Number(y); })
-      .filter(function (y) { return !isNaN(y) && y > 0; })
+      .filter(function (y) { return !isNaN(y) && y >= MIN_CHART_YEAR; })
       .sort(function (a, b) { return a - b; });
   }
 
