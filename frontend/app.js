@@ -11,7 +11,6 @@
   var API_BASE = (R.dataset.apiBase || window.HPI_API_BASE || "").replace(/\/+$/, "");
 
   var els = {
-    sY: $("sY"),
     cityBtn: $("cityBtn"),
     cityLabel: $("cityLabel"),
     sT: $("sT"),
@@ -119,7 +118,7 @@
       city_id: selectedCityId,
       dwelling: els.sT.value,
       area: els.sS.value,
-      year: els.sY.value || String((meta && meta.dataset.latest_year) || "")
+      year: String((meta && meta.dataset.latest_year) || "")
     };
   }
 
@@ -427,8 +426,6 @@
 
       fillSelect(els.sT, meta.dwellings, function (d) { return d.code; }, function (d) { return d.short_name; });
       fillSelect(els.sS, meta.areas, function (a) { return a.code; }, function (a) { return a.label; });
-      fillSelect(els.sY, meta.years, function (y) { return y; }, function (y) { return y + "年"; });
-      els.sY.hidden = meta.years.length <= 1;
 
       selectedCityId = String(meta.cities[0].city_id);
       if (initQ.city_id && findCityById(initQ.city_id)) {
@@ -446,9 +443,6 @@
       }
       if (initQ.area && meta.areas.some(function (a) { return a.code === initQ.area; })) {
         els.sS.value = initQ.area;
-      }
-      if (initQ.year && meta.years.includes(Number(initQ.year))) {
-        els.sY.value = initQ.year;
       }
 
       await loadSeries(false);

@@ -10,16 +10,6 @@
 <body class="bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
   <div id="hpi" data-api-base="" class="w-full flex flex-col px-3 overflow-y-auto bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
     <div class="w-full max-w-[520px] mx-auto flex-1 min-h-[420px] flex flex-col">
-      <header class="flex items-center justify-between flex-shrink-0 mb-2.5">
-        <div class="flex items-center min-w-0">
-          <span class="inline-block w-1 h-5 rounded-full bg-brand-500 mr-2 flex-shrink-0" aria-hidden="true"></span>
-          <h1 class="text-[19px] font-bold tracking-tight leading-snug text-slate-900 dark:text-slate-50 truncate">70城住宅价格指数</h1>
-        </div>
-        <div class="flex items-center flex-shrink-0 ml-2 space-x-1.5">
-          <select id="sY" class="h-7 text-[13px] font-semibold px-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 dark:border-surface-borderDark dark:bg-surface-cardDark dark:text-slate-100" aria-label="年份" hidden></select>
-        </div>
-      </header>
-
       <div id="err" role="alert" hidden class="flex items-center justify-between mb-2 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-300 text-[13px] flex-shrink-0">
         <span id="errMsg">数据加载失败</span>
         <button type="button" id="retryBtn" class="ml-2 px-2.5 py-1 rounded-lg border border-current text-[13px] font-semibold flex-shrink-0">重试</button>
@@ -28,14 +18,6 @@
       <main id="card" class="hpi-card flex-1 min-h-[250px] flex flex-col bg-white dark:bg-surface-cardDark rounded-2xl border border-slate-200 dark:border-surface-borderDark shadow-card px-3.5 pt-3 pb-2.5 transition-opacity duration-150">
         <div class="flex items-center justify-between flex-shrink-0 pb-2 mb-1 border-b border-slate-100 dark:border-surface-borderDark">
           <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0 truncate">加载中...</div>
-          <div id="lg" class="flex items-center flex-shrink-0 ml-2 space-x-2" aria-label="图例">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-red-50 text-red-600 dark:bg-surface-subtleDark dark:text-red-400 whitespace-nowrap">
-              <i class="inline-block w-2 h-2 rounded-full bg-red-500 dark:bg-red-400 mr-1.5"></i>上涨
-            </span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold bg-green-50 text-green-700 dark:bg-surface-subtleDark dark:text-green-400 whitespace-nowrap">
-              <i class="inline-block w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 mr-1.5"></i>下跌
-            </span>
-          </div>
         </div>
         <div id="bx" class="hpi-chart-box relative flex-1 min-h-[210px]">
           <svg id="sv" role="img" aria-label="各月环比涨跌 K 线图" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full block"></svg>
