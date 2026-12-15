@@ -170,7 +170,7 @@ footer code{font-family:var(--mono);color:var(--ink2)}
   <div class="wrap">
     <nav class="filters" id="filters"></nav>
     <div class="acts">
-      <span class="gen">数据源 <code id="src">docs/versions.json</code> · 生成于 2026-12-15 20:33</span>
+      <span class="gen">数据源 <code id="src">docs/versions.json</code> · 生成于 2026-12-15 21:31</span>
       <button id="print" type="button">打印 / 导出 PDF</button>
     </div>
   </div>
@@ -229,6 +229,20 @@ footer code{font-family:var(--mono);color:var(--ink2)}
   },
   "updated": "2026-12-15",
   "versions": [
+    {
+      "version": "1.1.1",
+      "status": "released",
+      "date": "2026-12-15",
+      "tag": "v1.1.1",
+      "theme": "移除极值上下箭头防误导",
+      "business": "K 线图缩小后会在区间最高点加 ↓、最低点加 ↑ 作为指向提示，实际阅读时容易与涨跌方向箭头混淆，造成最高点看成下跌、最低点看成上涨的误解。本版直接移除箭头符号，仅保留清晰的极值百分比数字。",
+      "feedback": [],
+      "changes": {
+        "修复": [
+          "移除网页看板与小红书小工具趋势图最高/最低极值标注上的 ↓ 与 ↑ 箭头，避免与涨跌方向混淆"
+        ]
+      }
+    },
     {
       "version": "1.1.0",
       "status": "released",

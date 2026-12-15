@@ -476,10 +476,9 @@
         var ex = anchor === "start" ? Math.max(4, ecx - 2) : (anchor === "end" ? Math.min(chartW - 4, ecx + 2) : ecx);
         var ly = isPeak ? Math.max(12, ey - 5) : Math.min(H - pb - 4, ey + 11);
         var colExt = val > 0 ? upColor : (val < 0 ? downColor : subColor);
-        var prefix = isPeak ? "↓" : "↑";
         svg +=
           '<text x="' + ex.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="10" font-weight="700" text-anchor="' + anchor + '" fill="' + colExt + '" stroke="' + cardColor + '" stroke-width="3" stroke-linejoin="round" paint-order="stroke">' +
-          prefix + formatAxisPct(val) + "</text>";
+          formatAxisPct(val) + "</text>";
       }
       renderExtremum(peakIdx, peakVal, true);
       if (troughIdx !== peakIdx) {

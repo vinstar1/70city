@@ -23,6 +23,26 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "1.1.1",
+      "status": "released",
+      "date": "2026-12-15",
+      "tag": "v1.1.1",
+      "theme": "移除极值上下箭头防误导",
+      "business": {
+        "zh": "K 线图缩小后会在区间最高点加 ↓、最低点加 ↑ 作为指向提示，实际阅读时容易与涨跌方向箭头混淆，造成最高点看成下跌、最低点看成上涨的误解。本版直接移除箭头符号，仅保留清晰的极值百分比数字。",
+        "en": "When zoomed out, the peak and trough indicators used downward (↓) and upward (↑) pointer arrows that could easily be mistaken for price-fall and price-rise signals. This patch removes those arrows and displays clean extremum percentage labels only."
+      },
+      "feedback": [],
+      "changes": {
+        "fixes": [
+          {
+            "zh": "移除网页看板与小红书小工具趋势图最高/最低极值标注上的 ↓ 与 ↑ 箭头，避免与涨跌方向混淆",
+            "en": "Removed ↓ and ↑ pointer arrows from peak/trough labels in both the web dashboard and mini-tool charts to avoid directional confusion"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.1.0",
       "status": "released",
       "date": "2026-12-15",
