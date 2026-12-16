@@ -124,7 +124,7 @@ def build() -> None:
         latest_year = int(latest["year"])
         latest_month = int(latest["month"])
         publish_date = str(latest["publish_date"])
-        periods = [f"{int(r['year']) % 100:02d}{int(r['month']):02d}" for r in releases]
+        periods = [f"{int(r['year']):04d}-{int(r['month']):02d}" for r in releases]
         release_idx_map = {int(r["release_id"]): i for i, r in enumerate(releases)}
 
         city_rows = conn.execute(
@@ -160,7 +160,7 @@ def build() -> None:
             {"code": "second", "short": "二手房", "full": "二手房"},
         ]
         areas = [
-            {"code": "all", "optionLabel": "选择面积", "label": "全部面积"},
+            {"code": "all", "optionLabel": "不限面积", "label": "全部面积"},
             {"code": "le90", "optionLabel": "90㎡及以下", "label": "90㎡及以下"},
             {"code": "90to144", "optionLabel": "90-144㎡", "label": "90-144㎡"},
             {"code": "gt144", "optionLabel": "144㎡以上", "label": "144㎡以上"},

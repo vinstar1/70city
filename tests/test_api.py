@@ -35,7 +35,7 @@ def test_meta():
     assert [d["code"] for d in data["dwellings"]] == ["new", "second"]
     assert [d["short_name"] for d in data["dwellings"]] == ["新房", "二手房"]
     assert [a["code"] for a in data["areas"]] == ["all", "le90", "90to144", "gt144"]
-    assert data["areas"][0]["label"] == "选择面积"
+    assert data["areas"][0]["label"] == "不限面积"
     assert [m["code"] for m in data["metrics"]] == ["mom", "yoy", "ytd"]
     assert len(data["cities"]) == 70
     assert [c["city_name"] for c in data["cities"][:4]] == ["北京", "上海", "广州", "深圳"]

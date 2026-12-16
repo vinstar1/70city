@@ -15,7 +15,7 @@ DWELLING_SHORT_MAP = {
 }
 
 AREA_OPTION_LABEL_MAP = {
-    "all": "选择面积",
+    "all": "不限面积",
     "le90": "90㎡及以下",
     "90to144": "90-144㎡",
     "gt144": "144㎡以上",

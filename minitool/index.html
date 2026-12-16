@@ -11,7 +11,10 @@
     <div class="w-full max-w-[520px] mx-auto flex-1 min-h-[420px] flex flex-col">
       <main id="card" class="hpi-card flex-1 min-h-[250px] flex flex-col bg-white dark:bg-surface-cardDark rounded-2xl border border-slate-200 dark:border-surface-borderDark shadow-card px-3.5 pt-3 pb-2.5">
         <div class="flex items-center justify-between flex-shrink-0 pb-1.5 border-b border-slate-100 dark:border-surface-borderDark">
-          <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0 truncate">北京 · 新房 · 全部面积</div>
+          <div class="flex-1 min-w-0">
+            <div id="tt" class="text-[15px] font-bold text-slate-800 dark:text-slate-100 truncate">北京 · 新房价格指数</div>
+            <div id="ts" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">全部面积 · 各月环比</div>
+          </div>
         </div>
         <div id="quoteBar" class="hpi-quote flex items-center flex-shrink-0 pt-1.5 pb-0.5 text-[11px] text-slate-500 dark:text-slate-400 min-h-[22px] truncate">--</div>
         <div id="bx" class="hpi-chart-box relative flex-1 min-h-[210px]">
@@ -39,7 +42,7 @@
         </select>
 
         <select id="sS" aria-label="面积分类" class="hpi-sel flex-[1.18] min-w-0 h-[44px] px-2 rounded-xl bg-white dark:bg-surface-cardDark border border-slate-200 dark:border-surface-borderDark shadow-control text-[15px] font-semibold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="0">选择面积</option>
+          <option value="0">不限面积</option>
           <option value="1">90㎡及以下</option>
           <option value="2">90-144㎡</option>
           <option value="3">144㎡以上</option>

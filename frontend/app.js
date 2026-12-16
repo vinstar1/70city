@@ -20,6 +20,7 @@
     retryBtn: $("retryBtn"),
     card: $("card"),
     tt: $("tt"),
+    ts: $("ts"),
     quoteBar: $("quoteBar"),
     bx: $("bx"),
     svAxis: $("svAxis"),
@@ -138,9 +139,8 @@
   }
 
   function formatYearMonth(year, month) {
-    var yy = String(year).slice(-2);
     var mm = month < 10 ? "0" + month : String(month);
-    return yy + mm;
+    return String(year) + "-" + mm;
   }
 
   function mergeTimeline(yearPayloads) {
@@ -173,7 +173,8 @@
   function renderHeader(data) {
     var q = data.query;
     els.cityLabel.textContent = q.city_name;
-    els.tt.textContent = q.city_name + " · " + q.dwelling_short + " · " + q.area_label;
+    els.tt.textContent = q.city_name + " · " + q.dwelling_short + "价格指数";
+    if (els.ts) els.ts.textContent = q.area_label + " · 各月环比";
   }
 
   function momDelta(v) {
@@ -325,7 +326,7 @@
     els.quoteBar.innerHTML =
       '<span class="font-bold text-slate-800 dark:text-slate-100 mr-2.5">' + escapeHtml(candle.label) + "</span>" +
       formatDeltaHtml(candle.delta, "环比") +
-      '<span class="ml-2.5">' + formatDeltaHtml(candle.closePct, "较" + escapeHtml(baseLabel) + "初") + "</span>";
+      '<span class="ml-2.5">' + formatDeltaHtml(candle.closePct, "较" + escapeHtml(baseLabel)) + "</span>";
   }
 
   function updateCrosshair(idx) {
@@ -344,7 +345,7 @@
     var cx = chartLayout.padX + chartLayout.slotW * (idx + 0.5);
     var cy = chartLayout.pt + chartLayout.ih * (1 - (c.closePct - chartLayout.lo) / (chartLayout.hi - chartLayout.lo));
     var dotColor = c.delta > 0 ? chartLayout.upColor : (c.delta < 0 ? chartLayout.downColor : chartLayout.subColor);
-    var tagW = 36;
+    var tagW = 52;
     var tagX = clamp(cx - tagW / 2, 2, chartLayout.chartW - tagW - 2);
     var tagY = chartLayout.H - chartLayout.pb + 2;
 
@@ -453,7 +454,7 @@
     svg += '<line x1="0" x2="' + chartW + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '" stroke="' + lineColor + '"/>';
 
     // 横轴宽间距抽稀（每屏仅 4~6 个刻度）+ 竖向网格 + 短刻度线
-    var xStep = Math.max(1, Math.ceil(58 / slotW));
+    var xStep = Math.max(1, Math.ceil(64 / slotW));
     candles.forEach(function (c, idx) {
       if ((n - 1 - idx) % xStep !== 0) return;
       var gx = padX + slotW * (idx + 0.5);
