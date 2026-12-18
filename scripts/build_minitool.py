@@ -10,6 +10,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 from backend.db import CITY_ORDER_RANK  # noqa: E402
+from backend.global_data import get_global_cities  # noqa: E402
 
 DB_PATH = BASE_DIR / "stats_2026.sqlite"
 SRC_DIR = BASE_DIR / "minitool"
@@ -152,6 +153,32 @@ def build() -> None:
                     "t": r["tier_label"],
                     "py": py,
                     "ini": ini,
+                    "r": "d",
+                }
+            )
+
+        overseas_cities = get_global_cities()
+        for gc in overseas_cities:
+            is_q = gc.get("frequency") == "quarterly"
+            pts = []
+            for rec in gc.get("records", []):
+                y = int(rec["year"])
+                p = int(rec["period"])
+                lbl = f"{y:04d}-Q{p}" if is_q else f"{y:04d}-{p:02d}"
+                pts.append([lbl, round(float(rec["mom"]), 2)])
+            cities_meta.append(
+                {
+                    "n": gc["city_name"],
+                    "p": gc.get("country", ""),
+                    "t": gc.get("country", ""),
+                    "py": gc.get("pinyin", ""),
+                    "ini": gc.get("initials", ""),
+                    "r": "o",
+                    "f": "q" if is_q else "m",
+                    "src": gc.get("source_name", ""),
+                    "srcs": gc.get("source_short", ""),
+                    "idx": gc.get("index_short", "综合住宅"),
+                    "pts": pts,
                 }
             )
 

@@ -25,6 +25,9 @@
     cityModal: $("cityModal"),
     pickerBackdrop: $("pickerBackdrop"),
     pickerClose: $("pickerClose"),
+    regionTabs: $("regionTabs"),
+    tabDomestic: $("tabDomestic"),
+    tabOverseas: $("tabOverseas"),
     citySearch: $("citySearch"),
     citySearchClear: $("citySearchClear"),
     pickerMeta: $("pickerMeta"),
@@ -46,6 +49,8 @@
     areaIdx: 0
   };
 
+  var activeRegionTab = "d";
+  var lastFrequency = "m";
   var drawTimer = 0;
   var zoomSlotW = null;
   var chartLayout = null;
@@ -63,13 +68,54 @@
   }
 
   function buildPoints(cityIdx, dwellingIdx, areaIdx) {
+    var city = CITIES[cityIdx];
     var points = [];
-    for (var i = 0; i < NUM_PERIODS; i += 1) {
+    var i;
+    if (city && city.r === "o") {
+      var rawPts = city.pts || [];
+      for (i = 0; i < rawPts.length; i += 1) {
+        points.push({ label: rawPts[i][0], mom: rawPts[i][1] });
+      }
+      return points;
+    }
+    for (i = 0; i < NUM_PERIODS; i += 1) {
       var v = decodeVal(cityIdx, dwellingIdx, areaIdx, i);
       if (v === null || v === undefined) continue;
       points.push({ label: PERIODS[i], mom: v });
     }
     return points;
+  }
+
+  function syncFilterControls() {
+    var city = CITIES[state.cityIdx];
+    var isOverseas = Boolean(city && city.r === "o");
+    var i;
+    if (isOverseas) {
+      var dwText = (city && city.idx) || "综合住宅";
+      els.sT.innerHTML = '<option value="0">' + escapeHtml(dwText) + "</option>";
+      els.sT.value = "0";
+      els.sT.disabled = true;
+
+      els.sS.innerHTML = '<option value="0">不限面积</option>';
+      els.sS.value = "0";
+      els.sS.disabled = true;
+    } else {
+      var dwHtml = "";
+      for (i = 0; i < DWELLINGS.length; i += 1) {
+        dwHtml += '<option value="' + i + '">' + escapeHtml(DWELLINGS[i].short) + "</option>";
+      }
+      els.sT.innerHTML = dwHtml;
+      els.sT.value = String(state.dwellingIdx);
+      els.sT.disabled = false;
+
+      var arHtml = "";
+      for (i = 0; i < AREAS.length; i += 1) {
+        arHtml += '<option value="' + i + '">' + escapeHtml(AREAS[i].optionLabel) + "</option>";
+      }
+      els.sS.innerHTML = arHtml;
+      els.sS.value = String(state.areaIdx);
+      els.sS.disabled = false;
+    }
   }
 
   function escapeHtml(text) {
@@ -148,8 +194,19 @@
     var dw = DWELLINGS[state.dwellingIdx];
     var ar = AREAS[state.areaIdx];
     els.cityLabel.textContent = city.n;
-    els.tt.textContent = city.n + " · " + dw.short + "价格指数";
-    if (els.ts) els.ts.textContent = ar.label + " · 各月环比";
+    if (city.r === "o") {
+      var idxShort = city.idx || "综合住宅";
+      var suffix = idxShort.indexOf("指数") !== -1 ? idxShort : (idxShort + "价格指数");
+      els.tt.textContent = city.n + " · " + suffix;
+      if (els.ts) {
+        var freqLabel = city.f === "q" ? "各季环比" : "各月环比";
+        var srcLabel = city.src || city.srcs || "";
+        els.ts.textContent = srcLabel ? (srcLabel + " · " + freqLabel) : freqLabel;
+      }
+    } else {
+      els.tt.textContent = city.n + " · " + dw.short + "价格指数";
+      if (els.ts) els.ts.textContent = ar.label + " · 各月环比";
+    }
   }
 
   function momDelta(v) {
@@ -287,9 +344,11 @@
       els.quoteBar.textContent = "--";
       return;
     }
+    var city = CITIES[state.cityIdx];
+    var momPrefix = (city && city.f === "q") ? "季环比" : "环比";
     els.quoteBar.innerHTML =
       '<span class="font-bold text-slate-800 dark:text-slate-100 mr-2.5">' + escapeHtml(candle.label) + "</span>" +
-      formatDeltaHtml(candle.delta, "环比") +
+      formatDeltaHtml(candle.delta, momPrefix) +
       '<span class="ml-2.5">' + formatDeltaHtml(candle.closePct, "较" + escapeHtml(baseLabel)) + "</span>";
   }
 
@@ -716,14 +775,40 @@
     });
   }
 
+  function countByRegion(region) {
+    var cnt = 0;
+    for (var i = 0; i < CITIES.length; i += 1) {
+      if ((CITIES[i].r || "d") === region) cnt += 1;
+    }
+    return cnt;
+  }
+
+  function updateRegionTabs() {
+    if (!els.tabDomestic || !els.tabOverseas) return;
+    els.tabDomestic.textContent = "国内 (" + countByRegion("d") + ")";
+    els.tabOverseas.textContent = "国外 (" + countByRegion("o") + ")";
+
+    var activeTabCls = "flex-1 h-[34px] rounded-lg text-[14px] font-bold bg-white dark:bg-surface-cardDark text-brand-500 dark:text-blue-400 shadow-sm transition-colors cursor-pointer";
+    var idleTabCls = "flex-1 h-[34px] rounded-lg text-[14px] font-medium text-slate-600 dark:text-slate-300 transition-colors cursor-pointer";
+
+    var isDom = activeRegionTab === "d";
+    els.tabDomestic.className = isDom ? activeTabCls : idleTabCls;
+    els.tabDomestic.setAttribute("aria-selected", isDom ? "true" : "false");
+    els.tabOverseas.className = !isDom ? activeTabCls : idleTabCls;
+    els.tabOverseas.setAttribute("aria-selected", !isDom ? "true" : "false");
+  }
+
   function renderCityList(keyword) {
     var q = String(keyword || "").trim().toLowerCase();
     els.citySearchClear.hidden = q.length === 0;
 
+    var scopedCount = 0;
     var matched = [];
     var i;
     for (i = 0; i < CITIES.length; i += 1) {
       var c = CITIES[i];
+      if ((c.r || "d") !== activeRegionTab) continue;
+      scopedCount += 1;
       if (!q) {
         matched.push({ idx: i, city: c });
       } else {
@@ -734,33 +819,57 @@
       }
     }
 
+    var regionLabel = activeRegionTab === "o" ? "国外" : "国内";
     els.pickerMeta.textContent = q
-      ? "找到 " + matched.length + " 个匹配城市"
-      : "共 " + CITIES.length + " 城";
+      ? regionLabel + "找到 " + matched.length + " 个匹配城市"
+      : regionLabel + "共 " + scopedCount + " 城";
 
     if (matched.length === 0) {
-      els.cityList.innerHTML = '<div class="py-10 px-3 text-center text-[15px] text-slate-500 dark:text-slate-400">未找到匹配城市，请尝试输入城市名或首字母</div>';
+      els.cityList.innerHTML = '<div class="py-10 px-3 text-center text-[15px] text-slate-500 dark:text-slate-400">未找到匹配城市，请尝试切换 Tab 或输入城市名/拼音</div>';
       return;
     }
 
-    var activeCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-brand-500 bg-brand-500 text-white text-[15px] font-bold text-center truncate cursor-pointer shadow-control";
-    var normalCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-[15px] font-medium text-center truncate cursor-pointer active:opacity-75";
-
     var html = '<div class="flex flex-wrap">';
-    for (i = 0; i < matched.length; i += 1) {
-      var item = matched[i];
-      var cls = item.idx === state.cityIdx ? activeCls : normalCls;
-      html +=
-        '<div class="w-1/3 p-1">' +
-        '<button type="button" class="' + cls + '" data-city-idx="' + item.idx + '">' +
-        escapeHtml(item.city.n) +
-        "</button></div>";
+    if (activeRegionTab === "o") {
+      var ovActiveCls = "w-full min-h-[54px] px-2.5 py-2 rounded-xl border border-brand-500 bg-brand-500 text-white text-left cursor-pointer shadow-control flex flex-col justify-center";
+      var ovNormalCls = "w-full min-h-[54px] px-2.5 py-2 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-left cursor-pointer active:opacity-75 flex flex-col justify-center";
+      for (i = 0; i < matched.length; i += 1) {
+        var ovItem = matched[i];
+        var isAct = ovItem.idx === state.cityIdx;
+        var freqText = ovItem.city.f === "q" ? "季度" : "月度";
+        var subParts = [];
+        if (ovItem.city.p) subParts.push(ovItem.city.p);
+        if (ovItem.city.srcs) subParts.push(ovItem.city.srcs);
+        subParts.push(freqText);
+        var subCls = isAct ? "text-[11px] text-white/80 truncate mt-0.5" : "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5";
+        html +=
+          '<div class="w-1/2 p-1">' +
+          '<button type="button" class="' + (isAct ? ovActiveCls : ovNormalCls) + '" data-city-idx="' + ovItem.idx + '">' +
+          '<span class="text-[15px] font-bold truncate">' + escapeHtml(ovItem.city.n) + "</span>" +
+          '<span class="' + subCls + '">' + escapeHtml(subParts.join(" · ")) + "</span>" +
+          "</button></div>";
+      }
+    } else {
+      var activeCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-brand-500 bg-brand-500 text-white text-[15px] font-bold text-center truncate cursor-pointer shadow-control";
+      var normalCls = "w-full min-h-[42px] px-1.5 py-1.5 rounded-xl border border-slate-200 dark:border-surface-borderDark bg-surface-light dark:bg-surface-subtleDark text-slate-800 dark:text-slate-100 text-[15px] font-medium text-center truncate cursor-pointer active:opacity-75";
+      for (i = 0; i < matched.length; i += 1) {
+        var item = matched[i];
+        var cls = item.idx === state.cityIdx ? activeCls : normalCls;
+        html +=
+          '<div class="w-1/3 p-1">' +
+          '<button type="button" class="' + cls + '" data-city-idx="' + item.idx + '">' +
+          escapeHtml(item.city.n) +
+          "</button></div>";
+      }
     }
     html += "</div>";
     els.cityList.innerHTML = html;
   }
 
   function openCityModal() {
+    var curCity = CITIES[state.cityIdx];
+    activeRegionTab = (curCity && curCity.r === "o") ? "o" : "d";
+    updateRegionTabs();
     els.cityModal.hidden = false;
     els.cityBtn.setAttribute("aria-expanded", "true");
     els.citySearch.value = "";
@@ -775,6 +884,13 @@
   }
 
   function render() {
+    var curCity = CITIES[state.cityIdx];
+    var nextFreq = (curCity && curCity.f) || "m";
+    if (nextFreq !== lastFrequency) {
+      zoomSlotW = null;
+      lastFrequency = nextFreq;
+    }
+    syncFilterControls();
     updateHeader();
     drawChart(true);
   }
@@ -782,6 +898,20 @@
   els.cityBtn.addEventListener("click", openCityModal);
   els.pickerClose.addEventListener("click", closeCityModal);
   els.pickerBackdrop.addEventListener("click", closeCityModal);
+
+  if (els.regionTabs) {
+    els.regionTabs.addEventListener("click", function (e) {
+      var tab = e.target && e.target.closest ? e.target.closest("button[data-region]") : null;
+      if (!tab) return;
+      var nextRegion = tab.getAttribute("data-region");
+      if (nextRegion && nextRegion !== activeRegionTab) {
+        activeRegionTab = nextRegion;
+        updateRegionTabs();
+        renderCityList(els.citySearch.value);
+        els.cityList.scrollTop = 0;
+      }
+    });
+  }
 
   els.citySearch.addEventListener("input", function () {
     renderCityList(els.citySearch.value);
