@@ -1,0 +1,1353 @@
+{
+  "updated_at": "2026-12-18",
+  "cities": [
+    {
+      "city_id": 1001,
+      "city_name": "首尔",
+      "country": "韩国",
+      "region": "overseas",
+      "pinyin": "shouer",
+      "initials": "se",
+      "frequency": "monthly",
+      "source_name": "韩国房地产院 REB",
+      "source_short": "REB",
+      "index_name": "住宅综合买卖价格指数",
+      "index_short": "综合住宅",
+      "source_url": "https://data.bis.org/topics/SPP",
+      "records": [
+        {
+          "year": 2020,
+          "period": 1,
+          "index": 85.1177,
+          "mom": 100.34
+        },
+        {
+          "year": 2020,
+          "period": 2,
+          "index": 85.2439,
+          "mom": 100.15
+        },
+        {
+          "year": 2020,
+          "period": 3,
+          "index": 85.3566,
+          "mom": 100.13
+        },
+        {
+          "year": 2020,
+          "period": 4,
+          "index": 85.34,
+          "mom": 99.98
+        },
+        {
+          "year": 2020,
+          "period": 5,
+          "index": 85.2669,
+          "mom": 99.91
+        },
+        {
+          "year": 2020,
+          "period": 6,
+          "index": 85.3774,
+          "mom": 100.13
+        },
+        {
+          "year": 2020,
+          "period": 7,
+          "index": 85.9865,
+          "mom": 100.71
+        },
+        {
+          "year": 2020,
+          "period": 8,
+          "index": 86.3505,
+          "mom": 100.42
+        },
+        {
+          "year": 2020,
+          "period": 9,
+          "index": 86.5858,
+          "mom": 100.27
+        },
+        {
+          "year": 2020,
+          "period": 10,
+          "index": 86.7248,
+          "mom": 100.16
+        },
+        {
+          "year": 2020,
+          "period": 11,
+          "index": 86.8701,
+          "mom": 100.17
+        },
+        {
+          "year": 2020,
+          "period": 12,
+          "index": 87.0973,
+          "mom": 100.26
+        },
+        {
+          "year": 2021,
+          "period": 1,
+          "index": 87.4421,
+          "mom": 100.4
+        },
+        {
+          "year": 2021,
+          "period": 2,
+          "index": 87.8861,
+          "mom": 100.51
+        },
+        {
+          "year": 2021,
+          "period": 3,
+          "index": 88.2211,
+          "mom": 100.38
+        },
+        {
+          "year": 2021,
+          "period": 4,
+          "index": 88.5305,
+          "mom": 100.35
+        },
+        {
+          "year": 2021,
+          "period": 5,
+          "index": 88.8805,
+          "mom": 100.4
+        },
+        {
+          "year": 2021,
+          "period": 6,
+          "index": 89.5197,
+          "mom": 100.72
+        },
+        {
+          "year": 2021,
+          "period": 7,
+          "index": 90.0603,
+          "mom": 100.6
+        },
+        {
+          "year": 2021,
+          "period": 8,
+          "index": 90.6762,
+          "mom": 100.68
+        },
+        {
+          "year": 2021,
+          "period": 9,
+          "index": 91.3248,
+          "mom": 100.72
+        },
+        {
+          "year": 2021,
+          "period": 10,
+          "index": 91.9753,
+          "mom": 100.71
+        },
+        {
+          "year": 2021,
+          "period": 11,
+          "index": 92.4855,
+          "mom": 100.55
+        },
+        {
+          "year": 2021,
+          "period": 12,
+          "index": 92.7284,
+          "mom": 100.26
+        },
+        {
+          "year": 2022,
+          "period": 1,
+          "index": 92.7654,
+          "mom": 100.04
+        },
+        {
+          "year": 2022,
+          "period": 2,
+          "index": 92.7273,
+          "mom": 99.96
+        },
+        {
+          "year": 2022,
+          "period": 3,
+          "index": 92.7195,
+          "mom": 99.99
+        },
+        {
+          "year": 2022,
+          "period": 4,
+          "index": 92.7549,
+          "mom": 100.04
+        },
+        {
+          "year": 2022,
+          "period": 5,
+          "index": 92.7942,
+          "mom": 100.04
+        },
+        {
+          "year": 2022,
+          "period": 6,
+          "index": 92.7909,
+          "mom": 100.0
+        },
+        {
+          "year": 2022,
+          "period": 7,
+          "index": 92.7115,
+          "mom": 99.91
+        },
+        {
+          "year": 2022,
+          "period": 8,
+          "index": 92.4864,
+          "mom": 99.76
+        },
+        {
+          "year": 2022,
+          "period": 9,
+          "index": 92.0543,
+          "mom": 99.53
+        },
+        {
+          "year": 2022,
+          "period": 10,
+          "index": 91.3132,
+          "mom": 99.19
+        },
+        {
+          "year": 2022,
+          "period": 11,
+          "index": 90.0925,
+          "mom": 98.66
+        },
+        {
+          "year": 2022,
+          "period": 12,
+          "index": 88.3233,
+          "mom": 98.04
+        },
+        {
+          "year": 2023,
+          "period": 1,
+          "index": 87.2209,
+          "mom": 98.75
+        },
+        {
+          "year": 2023,
+          "period": 2,
+          "index": 86.5221,
+          "mom": 99.2
+        },
+        {
+          "year": 2023,
+          "period": 3,
+          "index": 86.0499,
+          "mom": 99.45
+        },
+        {
+          "year": 2023,
+          "period": 4,
+          "index": 85.7553,
+          "mom": 99.66
+        },
+        {
+          "year": 2023,
+          "period": 5,
+          "index": 85.665,
+          "mom": 99.89
+        },
+        {
+          "year": 2023,
+          "period": 6,
+          "index": 85.7058,
+          "mom": 100.05
+        },
+        {
+          "year": 2023,
+          "period": 7,
+          "index": 85.8315,
+          "mom": 100.15
+        },
+        {
+          "year": 2023,
+          "period": 8,
+          "index": 86.0831,
+          "mom": 100.29
+        },
+        {
+          "year": 2023,
+          "period": 9,
+          "index": 86.3603,
+          "mom": 100.32
+        },
+        {
+          "year": 2023,
+          "period": 10,
+          "index": 86.5774,
+          "mom": 100.25
+        },
+        {
+          "year": 2023,
+          "period": 11,
+          "index": 86.6601,
+          "mom": 100.1
+        },
+        {
+          "year": 2023,
+          "period": 12,
+          "index": 86.6,
+          "mom": 99.93
+        },
+        {
+          "year": 2024,
+          "period": 1,
+          "index": 86.4982,
+          "mom": 99.88
+        },
+        {
+          "year": 2024,
+          "period": 2,
+          "index": 86.4216,
+          "mom": 99.91
+        },
+        {
+          "year": 2024,
+          "period": 3,
+          "index": 86.4195,
+          "mom": 100.0
+        },
+        {
+          "year": 2024,
+          "period": 4,
+          "index": 86.4957,
+          "mom": 100.09
+        },
+        {
+          "year": 2024,
+          "period": 5,
+          "index": 86.6145,
+          "mom": 100.14
+        },
+        {
+          "year": 2024,
+          "period": 6,
+          "index": 86.942,
+          "mom": 100.38
+        },
+        {
+          "year": 2024,
+          "period": 7,
+          "index": 87.6014,
+          "mom": 100.76
+        },
+        {
+          "year": 2024,
+          "period": 8,
+          "index": 88.3265,
+          "mom": 100.83
+        },
+        {
+          "year": 2024,
+          "period": 9,
+          "index": 88.8063,
+          "mom": 100.54
+        },
+        {
+          "year": 2024,
+          "period": 10,
+          "index": 89.0994,
+          "mom": 100.33
+        },
+        {
+          "year": 2024,
+          "period": 11,
+          "index": 89.2814,
+          "mom": 100.2
+        },
+        {
+          "year": 2024,
+          "period": 12,
+          "index": 89.3565,
+          "mom": 100.08
+        },
+        {
+          "year": 2025,
+          "period": 1,
+          "index": 89.388,
+          "mom": 100.04
+        },
+        {
+          "year": 2025,
+          "period": 2,
+          "index": 89.5529,
+          "mom": 100.18
+        },
+        {
+          "year": 2025,
+          "period": 3,
+          "index": 90.0208,
+          "mom": 100.52
+        },
+        {
+          "year": 2025,
+          "period": 4,
+          "index": 90.2434,
+          "mom": 100.25
+        },
+        {
+          "year": 2025,
+          "period": 5,
+          "index": 90.5907,
+          "mom": 100.38
+        },
+        {
+          "year": 2025,
+          "period": 6,
+          "index": 91.4501,
+          "mom": 100.95
+        },
+        {
+          "year": 2025,
+          "period": 7,
+          "index": 92.1373,
+          "mom": 100.75
+        },
+        {
+          "year": 2025,
+          "period": 8,
+          "index": 92.5528,
+          "mom": 100.45
+        },
+        {
+          "year": 2025,
+          "period": 9,
+          "index": 93.0892,
+          "mom": 100.58
+        },
+        {
+          "year": 2025,
+          "period": 10,
+          "index": 94.1953,
+          "mom": 101.19
+        },
+        {
+          "year": 2025,
+          "period": 11,
+          "index": 94.9201,
+          "mom": 100.77
+        },
+        {
+          "year": 2025,
+          "period": 12,
+          "index": 95.6776,
+          "mom": 100.8
+        },
+        {
+          "year": 2026,
+          "period": 1,
+          "index": 96.545,
+          "mom": 100.91
+        },
+        {
+          "year": 2026,
+          "period": 2,
+          "index": 97.1785,
+          "mom": 100.66
+        },
+        {
+          "year": 2026,
+          "period": 3,
+          "index": 97.5612,
+          "mom": 100.39
+        },
+        {
+          "year": 2026,
+          "period": 4,
+          "index": 98.0939,
+          "mom": 100.55
+        },
+        {
+          "year": 2026,
+          "period": 5,
+          "index": 98.9766,
+          "mom": 100.9
+        },
+        {
+          "year": 2026,
+          "period": 6,
+          "index": 100.0,
+          "mom": 101.03
+        },
+        {
+          "year": 2026,
+          "period": 7,
+          "index": 101.0942,
+          "mom": 101.09
+        },
+        {
+          "year": 2026,
+          "period": 8,
+          "index": 102.0709,
+          "mom": 100.97
+        },
+        {
+          "year": 2026,
+          "period": 9,
+          "index": 102.9271,
+          "mom": 100.84
+        }
+      ]
+    },
+    {
+      "city_id": 1002,
+      "city_name": "东京",
+      "country": "日本",
+      "region": "overseas",
+      "pinyin": "dongjing",
+      "initials": "dj",
+      "frequency": "monthly",
+      "source_name": "日本国土交通省 MLIT",
+      "source_short": "MLIT",
+      "index_name": "东京都住宅综合价格指数",
+      "index_short": "综合住宅",
+      "source_url": "https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html",
+      "records": [
+        {
+          "year": 2020,
+          "period": 1,
+          "index": 126.6995,
+          "mom": 99.23
+        },
+        {
+          "year": 2020,
+          "period": 2,
+          "index": 127.5065,
+          "mom": 100.64
+        },
+        {
+          "year": 2020,
+          "period": 3,
+          "index": 127.6868,
+          "mom": 100.14
+        },
+        {
+          "year": 2020,
+          "period": 4,
+          "index": 125.9178,
+          "mom": 98.61
+        },
+        {
+          "year": 2020,
+          "period": 5,
+          "index": 126.8083,
+          "mom": 100.71
+        },
+        {
+          "year": 2020,
+          "period": 6,
+          "index": 125.3608,
+          "mom": 98.86
+        },
+        {
+          "year": 2020,
+          "period": 7,
+          "index": 124.0942,
+          "mom": 98.99
+        },
+        {
+          "year": 2020,
+          "period": 8,
+          "index": 124.5323,
+          "mom": 100.35
+        },
+        {
+          "year": 2020,
+          "period": 9,
+          "index": 128.2278,
+          "mom": 102.97
+        },
+        {
+          "year": 2020,
+          "period": 10,
+          "index": 128.938,
+          "mom": 100.55
+        },
+        {
+          "year": 2020,
+          "period": 11,
+          "index": 130.0175,
+          "mom": 100.84
+        },
+        {
+          "year": 2020,
+          "period": 12,
+          "index": 131.5445,
+          "mom": 101.17
+        },
+        {
+          "year": 2021,
+          "period": 1,
+          "index": 131.9235,
+          "mom": 100.29
+        },
+        {
+          "year": 2021,
+          "period": 2,
+          "index": 132.0801,
+          "mom": 100.12
+        },
+        {
+          "year": 2021,
+          "period": 3,
+          "index": 132.9822,
+          "mom": 100.68
+        },
+        {
+          "year": 2021,
+          "period": 4,
+          "index": 132.5822,
+          "mom": 99.7
+        },
+        {
+          "year": 2021,
+          "period": 5,
+          "index": 130.9745,
+          "mom": 98.79
+        },
+        {
+          "year": 2021,
+          "period": 6,
+          "index": 138.8284,
+          "mom": 106.0
+        },
+        {
+          "year": 2021,
+          "period": 7,
+          "index": 139.1915,
+          "mom": 100.26
+        },
+        {
+          "year": 2021,
+          "period": 8,
+          "index": 140.2804,
+          "mom": 100.78
+        },
+        {
+          "year": 2021,
+          "period": 9,
+          "index": 138.7306,
+          "mom": 98.9
+        },
+        {
+          "year": 2021,
+          "period": 10,
+          "index": 138.9619,
+          "mom": 100.17
+        },
+        {
+          "year": 2021,
+          "period": 11,
+          "index": 141.9345,
+          "mom": 102.14
+        },
+        {
+          "year": 2021,
+          "period": 12,
+          "index": 139.3071,
+          "mom": 98.15
+        },
+        {
+          "year": 2022,
+          "period": 1,
+          "index": 140.4886,
+          "mom": 100.85
+        },
+        {
+          "year": 2022,
+          "period": 2,
+          "index": 147.9802,
+          "mom": 105.33
+        },
+        {
+          "year": 2022,
+          "period": 3,
+          "index": 146.5456,
+          "mom": 99.03
+        },
+        {
+          "year": 2022,
+          "period": 4,
+          "index": 146.289,
+          "mom": 99.82
+        },
+        {
+          "year": 2022,
+          "period": 5,
+          "index": 151.2622,
+          "mom": 103.4
+        },
+        {
+          "year": 2022,
+          "period": 6,
+          "index": 146.9816,
+          "mom": 97.17
+        },
+        {
+          "year": 2022,
+          "period": 7,
+          "index": 149.701,
+          "mom": 101.85
+        },
+        {
+          "year": 2022,
+          "period": 8,
+          "index": 151.5564,
+          "mom": 101.24
+        },
+        {
+          "year": 2022,
+          "period": 9,
+          "index": 147.4367,
+          "mom": 97.28
+        },
+        {
+          "year": 2022,
+          "period": 10,
+          "index": 153.7703,
+          "mom": 104.3
+        },
+        {
+          "year": 2022,
+          "period": 11,
+          "index": 152.1231,
+          "mom": 98.93
+        },
+        {
+          "year": 2022,
+          "period": 12,
+          "index": 154.3139,
+          "mom": 101.44
+        },
+        {
+          "year": 2023,
+          "period": 1,
+          "index": 156.1276,
+          "mom": 101.18
+        },
+        {
+          "year": 2023,
+          "period": 2,
+          "index": 154.6029,
+          "mom": 99.02
+        },
+        {
+          "year": 2023,
+          "period": 3,
+          "index": 152.0673,
+          "mom": 98.36
+        },
+        {
+          "year": 2023,
+          "period": 4,
+          "index": 154.668,
+          "mom": 101.71
+        },
+        {
+          "year": 2023,
+          "period": 5,
+          "index": 152.0133,
+          "mom": 98.28
+        },
+        {
+          "year": 2023,
+          "period": 6,
+          "index": 156.2805,
+          "mom": 102.81
+        },
+        {
+          "year": 2023,
+          "period": 7,
+          "index": 155.5411,
+          "mom": 99.53
+        },
+        {
+          "year": 2023,
+          "period": 8,
+          "index": 155.321,
+          "mom": 99.86
+        },
+        {
+          "year": 2023,
+          "period": 9,
+          "index": 158.2976,
+          "mom": 101.92
+        },
+        {
+          "year": 2023,
+          "period": 10,
+          "index": 157.5637,
+          "mom": 99.54
+        },
+        {
+          "year": 2023,
+          "period": 11,
+          "index": 157.5267,
+          "mom": 99.98
+        },
+        {
+          "year": 2023,
+          "period": 12,
+          "index": 159.1441,
+          "mom": 101.03
+        },
+        {
+          "year": 2024,
+          "period": 1,
+          "index": 159.6606,
+          "mom": 100.32
+        },
+        {
+          "year": 2024,
+          "period": 2,
+          "index": 159.4749,
+          "mom": 99.88
+        },
+        {
+          "year": 2024,
+          "period": 3,
+          "index": 160.0384,
+          "mom": 100.35
+        },
+        {
+          "year": 2024,
+          "period": 4,
+          "index": 164.8663,
+          "mom": 103.02
+        },
+        {
+          "year": 2024,
+          "period": 5,
+          "index": 163.4997,
+          "mom": 99.17
+        },
+        {
+          "year": 2024,
+          "period": 6,
+          "index": 161.157,
+          "mom": 98.57
+        },
+        {
+          "year": 2024,
+          "period": 7,
+          "index": 163.5434,
+          "mom": 101.48
+        },
+        {
+          "year": 2024,
+          "period": 8,
+          "index": 161.7844,
+          "mom": 98.92
+        },
+        {
+          "year": 2024,
+          "period": 9,
+          "index": 164.8783,
+          "mom": 101.91
+        },
+        {
+          "year": 2024,
+          "period": 10,
+          "index": 166.8017,
+          "mom": 101.17
+        },
+        {
+          "year": 2024,
+          "period": 11,
+          "index": 167.9168,
+          "mom": 100.67
+        },
+        {
+          "year": 2024,
+          "period": 12,
+          "index": 169.1876,
+          "mom": 100.76
+        },
+        {
+          "year": 2025,
+          "period": 1,
+          "index": 170.211,
+          "mom": 100.6
+        },
+        {
+          "year": 2025,
+          "period": 2,
+          "index": 171.7516,
+          "mom": 100.91
+        },
+        {
+          "year": 2025,
+          "period": 3,
+          "index": 175.2375,
+          "mom": 102.03
+        },
+        {
+          "year": 2025,
+          "period": 4,
+          "index": 171.8805,
+          "mom": 98.08
+        },
+        {
+          "year": 2025,
+          "period": 5,
+          "index": 175.2761,
+          "mom": 101.98
+        },
+        {
+          "year": 2025,
+          "period": 6,
+          "index": 175.9421,
+          "mom": 100.38
+        },
+        {
+          "year": 2025,
+          "period": 7,
+          "index": 176.3563,
+          "mom": 100.24
+        },
+        {
+          "year": 2025,
+          "period": 8,
+          "index": 184.6753,
+          "mom": 104.72
+        },
+        {
+          "year": 2025,
+          "period": 9,
+          "index": 179.8324,
+          "mom": 97.38
+        },
+        {
+          "year": 2025,
+          "period": 10,
+          "index": 178.4459,
+          "mom": 99.23
+        },
+        {
+          "year": 2025,
+          "period": 11,
+          "index": 182.5441,
+          "mom": 102.3
+        },
+        {
+          "year": 2025,
+          "period": 12,
+          "index": 181.6802,
+          "mom": 99.53
+        },
+        {
+          "year": 2026,
+          "period": 1,
+          "index": 183.0793,
+          "mom": 100.77
+        },
+        {
+          "year": 2026,
+          "period": 2,
+          "index": 186.25,
+          "mom": 101.73
+        },
+        {
+          "year": 2026,
+          "period": 3,
+          "index": 187.2825,
+          "mom": 100.55
+        },
+        {
+          "year": 2026,
+          "period": 4,
+          "index": 189.1697,
+          "mom": 101.01
+        },
+        {
+          "year": 2026,
+          "period": 5,
+          "index": 188.207,
+          "mom": 99.49
+        },
+        {
+          "year": 2026,
+          "period": 6,
+          "index": 192.5907,
+          "mom": 102.33
+        },
+        {
+          "year": 2026,
+          "period": 7,
+          "index": 193.1729,
+          "mom": 100.3
+        },
+        {
+          "year": 2026,
+          "period": 8,
+          "index": 194.9771,
+          "mom": 100.93
+        }
+      ]
+    },
+    {
+      "city_id": 1003,
+      "city_name": "新加坡",
+      "country": "新加坡",
+      "region": "overseas",
+      "pinyin": "xinjiapo",
+      "initials": "xjp",
+      "frequency": "quarterly",
+      "source_name": "新加坡市区重建局 URA",
+      "source_short": "URA",
+      "index_name": "私宅价格指数",
+      "index_short": "私宅指数",
+      "source_url": "https://data.gov.sg",
+      "records": [
+        {
+          "year": 2020,
+          "period": 1,
+          "index": 152.1,
+          "mom": 99.02
+        },
+        {
+          "year": 2020,
+          "period": 2,
+          "index": 152.6,
+          "mom": 100.33
+        },
+        {
+          "year": 2020,
+          "period": 3,
+          "index": 153.8,
+          "mom": 100.79
+        },
+        {
+          "year": 2020,
+          "period": 4,
+          "index": 157.0,
+          "mom": 102.08
+        },
+        {
+          "year": 2021,
+          "period": 1,
+          "index": 162.2,
+          "mom": 103.31
+        },
+        {
+          "year": 2021,
+          "period": 2,
+          "index": 163.5,
+          "mom": 100.8
+        },
+        {
+          "year": 2021,
+          "period": 3,
+          "index": 165.3,
+          "mom": 101.1
+        },
+        {
+          "year": 2021,
+          "period": 4,
+          "index": 173.6,
+          "mom": 105.02
+        },
+        {
+          "year": 2022,
+          "period": 1,
+          "index": 174.8,
+          "mom": 100.69
+        },
+        {
+          "year": 2022,
+          "period": 2,
+          "index": 180.9,
+          "mom": 103.49
+        },
+        {
+          "year": 2022,
+          "period": 3,
+          "index": 187.8,
+          "mom": 103.81
+        },
+        {
+          "year": 2022,
+          "period": 4,
+          "index": 188.6,
+          "mom": 100.43
+        },
+        {
+          "year": 2023,
+          "period": 1,
+          "index": 194.8,
+          "mom": 103.29
+        },
+        {
+          "year": 2023,
+          "period": 2,
+          "index": 194.4,
+          "mom": 99.79
+        },
+        {
+          "year": 2023,
+          "period": 3,
+          "index": 196.0,
+          "mom": 100.82
+        },
+        {
+          "year": 2023,
+          "period": 4,
+          "index": 201.5,
+          "mom": 102.81
+        },
+        {
+          "year": 2024,
+          "period": 1,
+          "index": 204.3,
+          "mom": 101.39
+        },
+        {
+          "year": 2024,
+          "period": 2,
+          "index": 206.1,
+          "mom": 100.88
+        },
+        {
+          "year": 2024,
+          "period": 3,
+          "index": 204.7,
+          "mom": 99.32
+        },
+        {
+          "year": 2024,
+          "period": 4,
+          "index": 209.4,
+          "mom": 102.3
+        },
+        {
+          "year": 2025,
+          "period": 1,
+          "index": 211.1,
+          "mom": 100.81
+        },
+        {
+          "year": 2025,
+          "period": 2,
+          "index": 213.2,
+          "mom": 100.99
+        },
+        {
+          "year": 2025,
+          "period": 3,
+          "index": 215.1,
+          "mom": 100.89
+        },
+        {
+          "year": 2025,
+          "period": 4,
+          "index": 216.4,
+          "mom": 100.6
+        },
+        {
+          "year": 2026,
+          "period": 1,
+          "index": 218.3,
+          "mom": 100.88
+        },
+        {
+          "year": 2026,
+          "period": 2,
+          "index": 219.4,
+          "mom": 100.5
+        },
+        {
+          "year": 2026,
+          "period": 3,
+          "index": 222.5,
+          "mom": 101.41
+        }
+      ]
+    },
+    {
+      "city_id": 1004,
+      "city_name": "悉尼",
+      "country": "澳大利亚",
+      "region": "overseas",
+      "pinyin": "xini",
+      "initials": "xn",
+      "frequency": "quarterly",
+      "source_name": "CoreLogic (BIS)",
+      "source_short": "CoreLogic",
+      "index_name": "悉尼全部住宅价格指数",
+      "index_short": "综合住宅",
+      "source_url": "https://data.bis.org/topics/SPP",
+      "records": [
+        {
+          "year": 2020,
+          "period": 1,
+          "index": 183.2092,
+          "mom": 102.98
+        },
+        {
+          "year": 2020,
+          "period": 2,
+          "index": 177.926,
+          "mom": 97.12
+        },
+        {
+          "year": 2020,
+          "period": 3,
+          "index": 177.687,
+          "mom": 99.87
+        },
+        {
+          "year": 2020,
+          "period": 4,
+          "index": 182.6306,
+          "mom": 102.78
+        },
+        {
+          "year": 2021,
+          "period": 1,
+          "index": 198.4256,
+          "mom": 108.65
+        },
+        {
+          "year": 2021,
+          "period": 2,
+          "index": 213.9481,
+          "mom": 107.82
+        },
+        {
+          "year": 2021,
+          "period": 3,
+          "index": 225.5198,
+          "mom": 105.41
+        },
+        {
+          "year": 2021,
+          "period": 4,
+          "index": 231.6894,
+          "mom": 102.74
+        },
+        {
+          "year": 2022,
+          "period": 1,
+          "index": 231.3995,
+          "mom": 99.87
+        },
+        {
+          "year": 2022,
+          "period": 2,
+          "index": 222.9602,
+          "mom": 96.35
+        },
+        {
+          "year": 2022,
+          "period": 3,
+          "index": 210.5467,
+          "mom": 94.43
+        },
+        {
+          "year": 2022,
+          "period": 4,
+          "index": 205.3858,
+          "mom": 97.55
+        },
+        {
+          "year": 2023,
+          "period": 1,
+          "index": 209.5958,
+          "mom": 102.05
+        },
+        {
+          "year": 2023,
+          "period": 2,
+          "index": 220.9835,
+          "mom": 105.43
+        },
+        {
+          "year": 2023,
+          "period": 3,
+          "index": 226.4603,
+          "mom": 102.48
+        },
+        {
+          "year": 2023,
+          "period": 4,
+          "index": 228.6567,
+          "mom": 100.97
+        },
+        {
+          "year": 2024,
+          "period": 1,
+          "index": 232.4944,
+          "mom": 101.68
+        },
+        {
+          "year": 2024,
+          "period": 2,
+          "index": 236.1435,
+          "mom": 101.57
+        },
+        {
+          "year": 2024,
+          "period": 3,
+          "index": 237.975,
+          "mom": 100.78
+        },
+        {
+          "year": 2024,
+          "period": 4,
+          "index": 234.9617,
+          "mom": 98.73
+        },
+        {
+          "year": 2025,
+          "period": 1,
+          "index": 237.3001,
+          "mom": 101.0
+        },
+        {
+          "year": 2025,
+          "period": 2,
+          "index": 241.0202,
+          "mom": 101.57
+        },
+        {
+          "year": 2025,
+          "period": 3,
+          "index": 247.0705,
+          "mom": 102.51
+        },
+        {
+          "year": 2025,
+          "period": 4,
+          "index": 250.3052,
+          "mom": 101.31
+        },
+        {
+          "year": 2026,
+          "period": 1,
+          "index": 250.395,
+          "mom": 100.04
+        },
+        {
+          "year": 2026,
+          "period": 2,
+          "index": 241.2672,
+          "mom": 96.35
+        }
+      ]
+    }
+  ]
+}

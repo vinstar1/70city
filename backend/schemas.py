@@ -61,6 +61,14 @@ class CityOption(BaseModel):
     province: Optional[str] = None
     pinyin: str = ""
     initials: str = ""
+    region: str = "domestic"
+    country: str = "中国"
+    frequency: str = "monthly"
+    supports_filters: bool = True
+    source_name: str = "国家统计局"
+    source_short: str = "统计局"
+    index_name: str = ""
+    index_short: str = ""
 
 
 class MetaResponse(BaseModel):
@@ -85,6 +93,12 @@ class SeriesQueryInfo(BaseModel):
     area_name: str
     area_label: str
     year: int
+    region: str = "domestic"
+    country: str = "中国"
+    frequency: str = "monthly"
+    source_name: str = "国家统计局"
+    source_short: str = "统计局"
+    index_name: str = ""
 
 
 class KpiItem(BaseModel):
@@ -97,6 +111,8 @@ class KpiItem(BaseModel):
 
 class DualSeriesData(BaseModel):
     months: list[int] = Field(default_factory=lambda: list(range(1, 13)))
+    periods: list[str] = Field(default_factory=lambda: [f"{i:02d}" for i in range(1, 13)])
+    frequency: str = "monthly"
     year: int
     mom: list[Optional[float]]
     yoy: list[Optional[float]]

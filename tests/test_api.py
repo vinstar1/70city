@@ -37,12 +37,25 @@ def test_meta():
     assert [a["code"] for a in data["areas"]] == ["all", "le90", "90to144", "gt144"]
     assert data["areas"][0]["label"] == "不限面积"
     assert [m["code"] for m in data["metrics"]] == ["mom", "yoy", "ytd"]
-    assert len(data["cities"]) == 70
-    assert [c["city_name"] for c in data["cities"][:4]] == ["北京", "上海", "广州", "深圳"]
-    assert data["cities"][0]["city_name"] == "北京"
-    assert data["cities"][0]["pinyin"] == "beijing"
-    assert data["cities"][0]["initials"] == "bj"
-    assert data["cities"][-1]["city_name"] == "大理"
+    domestic = [c for c in data["cities"] if c["region"] == "domestic"]
+    overseas = [c for c in data["cities"] if c["region"] == "overseas"]
+    assert len(domestic) == 70
+    assert len(overseas) == 4
+    assert [c["city_name"] for c in domestic[:4]] == ["北京", "上海", "广州", "深圳"]
+    assert domestic[0]["city_name"] == "北京"
+    assert domestic[0]["pinyin"] == "beijing"
+    assert domestic[0]["initials"] == "bj"
+    assert domestic[0]["supports_filters"] is True
+    assert domestic[-1]["city_name"] == "大理"
+    assert [c["city_name"] for c in overseas] == ["首尔", "东京", "新加坡", "悉尼"]
+    assert all(c["supports_filters"] is False for c in overseas)
+    freq_map = {c["city_name"]: c["frequency"] for c in overseas}
+    assert freq_map == {
+        "首尔": "monthly",
+        "东京": "monthly",
+        "新加坡": "quarterly",
+        "悉尼": "quarterly",
+    }
 
 
 def test_series_default_chongqing_dual_lines():
@@ -219,12 +232,61 @@ def test_releases():
     assert len(oct_release["articles"]) >= 1
 
 
+def test_overseas_series_monthly_and_quarterly():
+    # 首尔：月度 REB
+    seoul = client.get("/api/series", params={"city": "首尔", "year": 2025})
+    assert seoul.status_code == 200
+    sd = seoul.json()
+    assert sd["query"]["region"] == "overseas"
+    assert sd["query"]["country"] == "韩国"
+    assert sd["query"]["frequency"] == "monthly"
+    assert sd["query"]["source_short"] == "REB"
+    assert sd["series"]["frequency"] == "monthly"
+    assert len(sd["series"]["mom"]) == 12
+    assert all(v is not None for v in sd["series"]["mom"])
+    assert sd["series"]["has_mom"] is True
+
+    # 东京：月度 MLIT
+    tokyo = client.get("/api/series", params={"city_id": 1002, "year": 2025})
+    assert tokyo.status_code == 200
+    td = tokyo.json()
+    assert td["query"]["city_name"] == "东京"
+    assert td["query"]["frequency"] == "monthly"
+    assert td["query"]["source_short"] == "MLIT"
+    assert len(td["series"]["mom"]) == 12
+    assert all(v is not None for v in td["series"]["mom"])
+
+    # 新加坡：季度 URA
+    sg = client.get("/api/series", params={"city": "新加坡", "year": 2025})
+    assert sg.status_code == 200
+    sgd = sg.json()
+    assert sgd["query"]["region"] == "overseas"
+    assert sgd["query"]["frequency"] == "quarterly"
+    assert sgd["query"]["source_short"] == "URA"
+    assert sgd["series"]["frequency"] == "quarterly"
+    assert sgd["series"]["periods"] == ["Q1", "Q2", "Q3", "Q4"]
+    assert len(sgd["series"]["mom"]) == 4
+    assert all(v is not None for v in sgd["series"]["mom"])
+
+    # 悉尼：季度 CoreLogic (BIS)
+    syd = client.get("/api/series", params={"city": "悉尼", "year": 2025})
+    assert syd.status_code == 200
+    syd_d = syd.json()
+    assert syd_d["query"]["country"] == "澳大利亚"
+    assert syd_d["query"]["frequency"] == "quarterly"
+    assert len(syd_d["series"]["mom"]) == 4
+    assert all(v is not None for v in syd_d["series"]["mom"])
+
+
 def test_frontend_static_routes():
     index_resp = client.get("/")
     assert index_resp.status_code == 200
     assert 'id="hpi"' in index_resp.text
     assert 'id="cityBtn"' in index_resp.text
     assert 'id="citySearch"' in index_resp.text
+    assert 'id="regionTabs"' in index_resp.text
+    assert 'id="tabDomestic"' in index_resp.text
+    assert 'id="tabOverseas"' in index_resp.text
     assert 'id="sM"' not in index_resp.text
     assert 'id="kp"' not in index_resp.text
     assert 'id="tu"' not in index_resp.text

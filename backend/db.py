@@ -6,6 +6,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator, Optional
 
+from . import global_data
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = BASE_DIR / "stats_2026.sqlite"
 
@@ -279,9 +281,19 @@ def get_meta(db_path: Optional[Path] = None) -> dict:
                 "province": row["province"],
                 "pinyin": CITY_PINYIN.get(row["city_name"], ("", ""))[0],
                 "initials": CITY_PINYIN.get(row["city_name"], ("", ""))[1],
+                "region": "domestic",
+                "country": "中国",
+                "frequency": "monthly",
+                "supports_filters": True,
+                "source_name": "国家统计局",
+                "source_short": "统计局",
+                "index_name": "70个大中城市商品住宅销售价格指数",
+                "index_short": "",
             }
             for row in city_rows
         ]
+        for g_city in global_data.get_global_cities():
+            cities.append(global_data.to_city_option(g_city))
 
     return {
         "dataset": {
@@ -386,6 +398,14 @@ def get_series(
     year: Optional[int] = None,
     db_path: Optional[Path] = None,
 ) -> dict:
+    overseas_city = global_data.find_global_city(city_id=city_id, city=city)
+    if overseas_city is not None:
+        return global_data.build_global_series(
+            overseas_city,
+            year=year,
+            updated_at=global_data.get_global_updated_at(),
+        )
+
     with get_connection(db_path) as conn:
         dwelling_row, area_row = _resolve_dwelling_and_area(conn, dwelling, area)
         city_row = _resolve_city(conn, city_id=city_id, city=city)
@@ -498,12 +518,20 @@ def get_series(
                 "area_name": area_row["name"],
                 "area_label": AREA_LABEL_MAP.get(area_row["code"], area_row["name"]),
                 "year": target_year,
+                "region": "domestic",
+                "country": "中国",
+                "frequency": "monthly",
+                "source_name": "国家统计局",
+                "source_short": "统计局",
+                "index_name": "70个大中城市商品住宅销售价格指数",
             },
             "latest_month": latest_month,
             "latest_publish_date": latest_publish_date,
             "kpi": kpi_list,
             "series": {
                 "months": list(range(1, 13)),
+                "periods": [f"{i:02d}" for i in range(1, 13)],
+                "frequency": "monthly",
                 "year": target_year,
                 "mom": mom_vals,
                 "yoy": yoy_vals,
